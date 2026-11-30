@@ -51,7 +51,6 @@ async function generate(msg, post) {
       const chunks = await engine.chat.completions.create({
         messages: msg.messages,
         temperature: msg.temp,
-        max_tokens: msg.limit,
         stream: true,
         stream_options: { include_usage: true },
         ...(model.id.startsWith('qwen3') ? { extra_body: { enable_thinking: false } } : {})

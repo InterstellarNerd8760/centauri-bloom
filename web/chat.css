@@ -191,9 +191,16 @@ svg { width: 1.15rem; height: 1.15rem; flex: none; }
 
 .messages { max-width: var(--col); margin: 0 auto; display: flex; flex-direction: column; gap: 1.4rem; }
 .msg { display: flex; gap: .8rem; min-width: 0; animation: rise .35s var(--ease); }
-.msg-user { justify-content: flex-end; }
+.msg-user { justify-content: flex-end; gap: .25rem; }
+.edit-prompt {
+  align-self: flex-end; flex: none; display: grid; place-items: center;
+  width: 2.75rem; height: 2.75rem; border: 0; border-radius: 10px;
+  background: transparent; color: var(--text-2);
+}
+.edit-prompt svg { width: 1rem; height: 1rem; }
+.edit-prompt:hover, .edit-prompt:focus-visible { background: var(--surface); color: var(--white); }
 .msg-user .bubble {
-  max-width: min(85%, 34rem); padding: .7rem 1rem; border-radius: 18px 18px 5px 18px;
+  max-width: min(calc(100% - 3rem), 34rem); min-width: 0; padding: .7rem 1rem; border-radius: 18px 18px 5px 18px;
   background: var(--surface-2); border: 1px solid var(--line); color: var(--white);
 }
 .msg-bot .avatar { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; margin-top: .1rem; border-radius: 50%; border: 1px solid rgba(143, 209, 174, .35); background: var(--sage-soft); color: var(--sage); }

@@ -106,7 +106,7 @@ const els = {
   sidebar: $('[data-sidebar]'), scrim: $('[data-scrim]'), openSide: $('[data-sidebar-open]'), closeSide: $('[data-sidebar-close]'),
   history: $('[data-history]'), modelButton: $('[data-model-button]'), modelMenu: $('[data-model-menu]'),
   modelName: $('[data-model-name]'), modelVersion: $('[data-model-version]'), modelDot: $('[data-model-dot]'),
-  settingsButton: $('[data-settings-button]'), settings: $('[data-settings]'), length: $('[data-length]'), temp: $('[data-temp]'),
+  settingsButton: $('[data-settings-button]'), settings: $('[data-settings]'), temp: $('[data-temp]'),
   memory: $('[data-memory]'), economy: $('[data-economy]'), clearCache: $('[data-clear-cache]'),
   load: $('[data-load]'), loadText: $('[data-load-text]'), loadFill: $('[data-load-fill]'),
   downloadModel: $('[data-download-model]'), retryLoad: $('[data-retry-load]'),
@@ -121,7 +121,7 @@ function readJSON(key, fallback) { try { return JSON.parse(localStorage.getItem(
 function writeJSON(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* quota or private mode */ } }
 const store = readJSON(STORE_KEY, { chats: [], activeId: null });
 if (!Array.isArray(store.chats)) store.chats = [];
-const prefs = Object.assign({ modelId: null, length: '128', temp: '0.7', memory: false, economy: false }, readJSON(PREF_KEY, {}));
+const prefs = Object.assign({ modelId: null, temp: '0.7', memory: false, economy: false }, readJSON(PREF_KEY, {}));
 function saveStore() {
   store.chats.sort((a, b) => b.updated - a.updated);
   store.chats = store.chats.slice(0, MAX_CHATS);
@@ -156,7 +156,7 @@ function botDraft() {
     modelRepo: current.repo || null,
     modelRev: current.rev || (current && current.id === 'baseline-001' ? 'baseline-001' : null),
     modelSha: current.sha || current.expectedSha || null,
-    temp: Number(prefs.temp), maxLength: Number(prefs.length),
+    temp: Number(prefs.temp),
     thumb: null, ratingId: 'thumb:' + uid()
   };
 }
@@ -260,7 +260,7 @@ function thumbPayload(chat, index) {
     response: msg.text,
     thumb: msg.thumb,
     temperature: msg.temp ?? Number(prefs.temp),
-    max_length: msg.maxLength ?? Number(prefs.length),
+    max_length: msg.maxLength ?? null,
     task_type: 'chat_playground',
     human_answer: (userIndex >= 0 && chat.messages[userIndex].humanAnswer) || null
   };
@@ -734,8 +734,10 @@ function messageNode(msg, index, chat) {
     const p = document.createElement('p'); p.className = 'text'; p.textContent = msg.text; b.append(p); wrap.append(b);
     const edit = document.createElement('button');
     edit.type = 'button';
-    edit.className = 'act';
-    edit.textContent = 'Edit and resend';
+    edit.className = 'edit-prompt';
+    edit.setAttribute('aria-label', 'Edit and resend');
+    edit.title = 'Edit and resend';
+    edit.append(icon('i-edit'));
     edit.addEventListener('click', () => {
       if (running) return;
       if (els.input.value.trim() && !confirm('Replace the current draft?')) return;
@@ -743,7 +745,7 @@ function messageNode(msg, index, chat) {
       autosize();
       els.input.focus();
     });
-    b.append(edit);
+    wrap.prepend(edit);
     return { wrap };
   }
   wrap.className = 'msg msg-bot';
@@ -965,7 +967,7 @@ async function runGeneration(chat, botIndex, userText) {
       ? { messages: buildChatMessages(chat, botIndex, userText) }
       : { prompt: buildPrompt(chat, botIndex - 1, userText), chat: chatMode };
     const res = await activeBackend.generate({
-      ...input, temp: Number(prefs.temp), limit: Number(prefs.length), economy: !!prefs.economy
+      ...input, temp: Number(prefs.temp), economy: !!prefs.economy
     }, ev => {
       const t = chatMode ? ev.text.replace(/^\s+/, '') : ev.text;
       if (t && !stopping) { clearTimeout(slowReply); p.textContent = t; msg.text = t; }
@@ -1122,8 +1124,7 @@ els.openSide.addEventListener('click', openDrawer);
 els.closeSide.addEventListener('click', closeDrawer);
 els.scrim.addEventListener('click', closeDrawer);
 
-els.length.value = prefs.length; els.temp.value = prefs.temp; els.memory.checked = !!prefs.memory; els.economy.checked = !!prefs.economy;
-els.length.addEventListener('change', () => { prefs.length = els.length.value; savePrefs(); });
+els.temp.value = prefs.temp; els.memory.checked = !!prefs.memory; els.economy.checked = !!prefs.economy;
 els.temp.addEventListener('change', () => { prefs.temp = els.temp.value; savePrefs(); });
 els.memory.addEventListener('change', () => { prefs.memory = els.memory.checked; savePrefs(); });
 els.economy.addEventListener('change', () => { prefs.economy = els.economy.checked; savePrefs(); });

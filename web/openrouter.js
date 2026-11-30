@@ -22,7 +22,7 @@ export function createOpenRouterBackend(key, model) {
           headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({
             model, messages: options.messages, stream: true,
-            max_tokens: options.limit, temperature: options.temp
+            temperature: options.temp
           }),
           signal: controller.signal,
           credentials: 'omit',
