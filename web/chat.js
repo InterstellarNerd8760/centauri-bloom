@@ -548,12 +548,25 @@ function renderModelMenu() {
   for (const m of browserModels) {
     addModelOption(local, m, m.name, `About ${m.downloadMiB} MiB · WebGPU · ${m.license}`);
   }
+  const connect = document.createElement('button');
+  connect.type = 'button';
+  connect.className = 'model-option';
+  connect.setAttribute('role', 'menuitem');
+  connect.textContent = apiModel ? 'Manage OpenRouter connection' : 'Connect OpenRouter…';
+  connect.addEventListener('click', () => {
+    closeMenus();
+    $('[data-api-dialog]').showModal();
+    els.apiModel.focus();
+  });
+  els.modelMenu.prepend(connect);
   els.modelMenu.append(local);
   if (apiModel) addModelOption(els.modelMenu, apiModel, apiModel.name, 'OpenRouter · sends prompts online');
 }
 function renderModelButton() {
   if (current) {
     const runtime = current.runtime;
+    els.economy.closest('label').hidden = runtime === 'api';
+    els.memory.closest('label').hidden = current.kind === 'text';
     els.modelName.textContent = runtime ? current.name : current === newest ? `Bloom ${plainName(current)}` : plainName(current);
     els.modelVersion.textContent = runtime === 'api' ? 'OpenRouter' : runtime === 'webllm' ? 'WebGPU' : current === newest ? 'newest' : revisionLabel(current);
   } else {
@@ -599,12 +612,17 @@ async function selectModel(id, approved = false) {
       return;
     }
     if (m.runtime === 'webllm') {
-      showLoad(`Checking ${m.name}…`, null);
+      showLoad(approved ? `Preparing ${m.name} for download…` : `Checking device support and saved files for ${m.name}…`, null);
       backend = createBackend('webllm');
       const res = await backend.load({ modelId: m.webllmId, approved }, ev => {
         if (token !== loadToken) return;
-        const percent = ev.progress == null ? '' : ` · ${Math.round(ev.progress * 100)}%`;
-        showLoad(`Loading ${m.name}${percent}…`, ev.progress);
+        const detail = ev.detail || '';
+        const phase = detail.startsWith('Fetching param cache') ? 'Downloading' :
+          detail.startsWith('Loading model from cache') ? 'Loading saved weights for' : 'Preparing';
+        const size = detail.match(/(\d+)MB (?:fetched|loaded)/);
+        const measured = size && ev.progress > 0;
+        const amount = measured ? ` · ${size[1]} MiB · ${Math.round(ev.progress * 100)}%` : '';
+        showLoad(`${phase} ${m.name}${amount}…`, measured ? ev.progress : null);
       });
       if (token !== loadToken) return;
       if (res.type === 'needs-download') {
@@ -1066,6 +1084,11 @@ els.clearCache.addEventListener('click', async () => {
   syncControls();
   setTimeout(() => { els.clearCache.textContent = 'Remove downloaded models from this browser'; }, 2000);
 });
+$('[data-api-close]').addEventListener('click', () => $('[data-api-dialog]').close());
+$('[data-api-dialog]').addEventListener('close', () => {
+  els.apiKey.value = '';
+  els.modelButton.focus();
+});
 els.apiForm.addEventListener('submit', event => {
   event.preventDefault();
   if (!families.length || running || clearingCache) return;
@@ -1085,6 +1108,7 @@ els.apiForm.addEventListener('submit', event => {
   els.apiDisconnect.hidden = false;
   previous?.dispose();
   selectModel(apiModel.id);
+  $('[data-api-dialog]').close();
 });
 els.apiDisconnect.addEventListener('click', () => {
   if (!apiModel || running || clearingCache) return;
