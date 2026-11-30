@@ -206,9 +206,7 @@ svg { width: 1.15rem; height: 1.15rem; flex: none; }
 .msg-bot .text { color: var(--text); }
 .msg-bot .text .lead { color: var(--text-3); }
 .msg-bot.generating .text::after { content: ""; display: inline-block; width: .55em; height: 1.05em; margin-left: 2px; vertical-align: -.15em; border-radius: 2px; background: var(--sage); animation: blink 1s steps(2, start) infinite; }
-.thinking { display: inline-flex; gap: .3rem; padding: .55rem 0; }
-.thinking i { width: .4rem; height: .4rem; border-radius: 50%; background: var(--sage); opacity: .4; animation: bounce 1.1s ease-in-out infinite; }
-.thinking i:nth-child(2) { animation-delay: .15s; } .thinking i:nth-child(3) { animation-delay: .3s; }
+.reply-progress { color: var(--text-2); font: .78rem/1.5 var(--mono); }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .7rem; margin-top: .45rem; font: .68rem/1.5 var(--mono); color: var(--text-3); }
 .meta .act { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .45rem; margin-left: -.45rem; border: 0; border-radius: 6px; background: transparent; color: var(--text-3); font: inherit; }
 .meta .act + .act { margin-left: 0; }
@@ -294,7 +292,7 @@ svg { width: 1.15rem; height: 1.15rem; flex: none; }
   .model-menu { position: fixed; left: .75rem; right: .75rem; width: auto; top: calc(3.6rem + env(safe-area-inset-top)); }
 }
 
-[data-download-model] {
+[data-download-model], [data-retry-load] {
   flex: none;
   margin-inline-start: auto;
 }
@@ -321,3 +319,9 @@ svg { width: 1.15rem; height: 1.15rem; flex: none; }
 .api-note { color: var(--text-2); font-size: .75rem; margin: 0; }
 .api-note:empty { display: none; }
 .api-note a { color: var(--sage); }
+
+.settings label[hidden] { display: none; }
+dialog[data-api-dialog], dialog[data-compare] { width: min(24rem, 90vw); padding: 1rem; background: var(--bg-2); color: var(--text); border: 1px solid var(--line); border-radius: 12px; }
+dialog[data-api-dialog]::backdrop, dialog[data-compare]::backdrop { background: rgb(0 0 0 / .55); }
+[data-api-close] { float: right; }
+.api-settings { clear: both; border: 0; }

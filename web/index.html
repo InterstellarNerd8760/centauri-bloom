@@ -62,7 +62,8 @@
       <p class="side-label">Recent</p>
       <nav class="history" data-history aria-label="Saved chats"></nav>
       <div class="sidebar-foot">
-        <p>Chats stay in this browser. Rating a Bloom reply shares the prompt and reply for training.</p>
+        <p>Chat history is saved in this browser. OpenRouter sends your messages to its model provider. Rating a Bloom reply shares the prompt and reply for training.</p>
+        <p><button class="text-btn" type="button" data-clear-chats>Clear chats</button></p>
         <p><button class="text-btn" type="button" data-download-ratings>Download my ratings</button></p>
         <p><a href="https://westonrosch.com/projects/centauri-bloom/">About Centauri Bloom</a> · <a href="https://westonrosch.com/">westonrosch.com</a></p>
       </div>
@@ -86,11 +87,21 @@
         <button class="icon-btn topbar-new" type="button" data-new-chat aria-label="New chat"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
         <div class="settings" id="settings" data-settings hidden>
           <p class="settings-title">Generation</p>
-          <label class="field"><span>Reply length</span><select data-length><option value="64">Short · 64</option><option value="128" selected>Medium · 128</option><option value="256">Long · 256</option></select></label>
+          <label class="field"><span>Maximum reply length</span><select data-length><option value="64">64 tokens</option><option value="128" selected>128 tokens</option><option value="256">256 tokens</option></select></label>
           <label class="field"><span>Temperature</span><select data-temp><option value="0.5">0.5 · focused</option><option value="0.7" selected>0.7</option><option value="0.9">0.9</option><option value="1.1">1.1 · loose</option></select></label>
           <label class="toggle"><input type="checkbox" data-memory> <span>Include earlier messages<small>Chat models only. Earlier messages generated with the selected runtime may be included.</small></span></label>
           <label class="toggle"><input type="checkbox" data-economy> <span>Battery saver<small>Pauses Bloom between tokens and stops generation when the tab is hidden.</small></span></label>
           <button class="text-btn" type="button" data-clear-cache>Remove downloaded models from this browser</button>
+
+        </div>
+        <dialog data-compare aria-label="Try with another model">
+          <form>
+            <label>Model <select required></select></label>
+            <button type="submit">Generate reply</button>
+            <button type="button" data-compare-close>Cancel</button>
+          </form>
+        </dialog>
+        <dialog data-api-dialog aria-label="OpenRouter connection"><button type="button" data-api-close>Close</button>
           <form class="api-settings" data-api-form>
             <p class="settings-title">OpenRouter</p>
             <label class="field"><span>Model ID</span><input data-api-model type="text" placeholder="provider/model" required maxlength="160" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
@@ -101,11 +112,11 @@
             <p class="api-note" data-api-status role="status"></p>
             <p class="api-note"><a href="https://openrouter.ai/models" target="_blank" rel="noopener noreferrer">Find a model ID</a></p>
           </form>
-        </div>
+        </dialog>
       </header>
 
       <div class="load-bar" data-load hidden>
-        <div class="load-row"><span class="load-dot" aria-hidden="true"></span><span data-load-text role="status" aria-live="polite">Loading model…</span><button type="button" class="text-btn" data-download-model hidden>Download model</button></div>
+        <div class="load-row"><span class="load-dot" aria-hidden="true"></span><span data-load-text role="status" aria-live="polite">Loading model…</span><button type="button" class="text-btn" data-download-model hidden>Download model</button><button type="button" class="text-btn" data-retry-load hidden>Load again</button></div>
         <div class="load-track"><div class="load-fill" data-load-fill></div></div>
       </div>
 

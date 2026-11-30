@@ -109,7 +109,7 @@ const els = {
   settingsButton: $('[data-settings-button]'), settings: $('[data-settings]'), length: $('[data-length]'), temp: $('[data-temp]'),
   memory: $('[data-memory]'), economy: $('[data-economy]'), clearCache: $('[data-clear-cache]'),
   load: $('[data-load]'), loadText: $('[data-load-text]'), loadFill: $('[data-load-fill]'),
-  downloadModel: $('[data-download-model]'),
+  downloadModel: $('[data-download-model]'), retryLoad: $('[data-retry-load]'),
   apiForm: $('[data-api-form]'), apiModel: $('[data-api-model]'), apiKey: $('[data-api-key]'),
   apiConnect: $('[data-api-connect]'), apiDisconnect: $('[data-api-disconnect]'), apiStatus: $('[data-api-status]'),
   thread: $('[data-thread]'), empty: $('[data-empty]'), starters: $('[data-starters]'), messages: $('[data-messages]'),
@@ -276,7 +276,7 @@ function postRating(rec) {
 }
 async function rateMessage(chat, index, thumb) {
   const msg = chat.messages[index];
-  if (!msg || msg.role !== 'bot' || msg.pending || !isBloomReply(msg)) return;
+  if (!msg || msg.role !== 'bot' || msg.pending || !isBloomReply(msg) || msg.noReply) return;
   msg.thumb = msg.thumb === thumb ? null : thumb;
   if (!msg.ratingId) msg.ratingId = 'thumb:' + uid();
   chat.updated = Date.now();
@@ -548,12 +548,25 @@ function renderModelMenu() {
   for (const m of browserModels) {
     addModelOption(local, m, m.name, `About ${m.downloadMiB} MiB · WebGPU · ${m.license}`);
   }
+  const connect = document.createElement('button');
+  connect.type = 'button';
+  connect.className = 'model-option';
+  connect.setAttribute('role', 'menuitem');
+  connect.textContent = apiModel ? 'Manage OpenRouter connection' : 'Connect OpenRouter…';
+  connect.addEventListener('click', () => {
+    closeMenus();
+    $('[data-api-dialog]').showModal();
+    els.apiModel.focus();
+  });
+  els.modelMenu.prepend(connect);
   els.modelMenu.append(local);
   if (apiModel) addModelOption(els.modelMenu, apiModel, apiModel.name, 'OpenRouter · sends prompts online');
 }
 function renderModelButton() {
   if (current) {
     const runtime = current.runtime;
+    els.economy.closest('label').hidden = runtime === 'api';
+    els.memory.closest('label').hidden = current.kind === 'text';
     els.modelName.textContent = runtime ? current.name : current === newest ? `Bloom ${plainName(current)}` : plainName(current);
     els.modelVersion.textContent = runtime === 'api' ? 'OpenRouter' : runtime === 'webllm' ? 'WebGPU' : current === newest ? 'newest' : revisionLabel(current);
   } else {
@@ -566,6 +579,7 @@ function renderModelButton() {
 
 /* ---------- loading ---------- */
 let loadError = null;
+let comparison = null;
 function showLoad(text, fraction, isError) {
   els.load.hidden = false;
   els.load.classList.toggle('error', !!isError);
@@ -579,11 +593,13 @@ const engineLabel = e => !e ? '' : e.backend === 'webgpu' ? "'s GPU" : e.backend
 async function selectModel(id, approved = false) {
   const m = models.get(id) || models.get(families[0]?.versions[0]?.id) || BASELINE;
   if (running || clearingCache) return;
+  if (comparison && comparison.id !== m.id) comparison = null;
   current = m; prefs.modelId = m.id; savePrefs();
-  if (loaded === m.id && ready && (m.runtime !== 'api' || backend === apiBackend)) { renderModelMenu(); renderStarters(); renderModelButton(); return; }
+  if (loaded === m.id && ready && (m.runtime !== 'api' || backend === apiBackend)) { renderModelMenu(); renderStarters(); renderModelButton(); await runComparison(); return; }
   const token = ++loadToken;
   ready = false; loading = true; loadError = null;
   els.downloadModel.hidden = true;
+  els.retryLoad.hidden = true;
   els.note.textContent = 'Runs on your device';
   renderModelMenu(); renderStarters(); renderModelButton(); syncControls();
   if (backend !== apiBackend) backend?.dispose();
@@ -598,12 +614,17 @@ async function selectModel(id, approved = false) {
       return;
     }
     if (m.runtime === 'webllm') {
-      showLoad(`Checking ${m.name}…`, null);
+      showLoad(approved ? `Preparing ${m.name} for download…` : `Checking device support and saved files for ${m.name}…`, null);
       backend = createBackend('webllm');
       const res = await backend.load({ modelId: m.webllmId, approved }, ev => {
         if (token !== loadToken) return;
-        const percent = ev.progress == null ? '' : ` · ${Math.round(ev.progress * 100)}%`;
-        showLoad(`Loading ${m.name}${percent}…`, ev.progress);
+        const detail = ev.detail || '';
+        const phase = detail.startsWith('Fetching param cache') ? 'Downloading' :
+          detail.startsWith('Loading model from cache') ? 'Loading saved weights for' : 'Preparing';
+        const size = detail.match(/(\d+)MB (?:fetched|loaded)/);
+        const measured = size && ev.progress > 0;
+        const amount = measured ? ` · ${size[1]} MiB · ${Math.round(ev.progress * 100)}%` : '';
+        showLoad(`${phase} ${m.name}${amount}…`, measured ? ev.progress : null);
       });
       if (token !== loadToken) return;
       if (res.type === 'needs-download') {
@@ -654,15 +675,18 @@ async function selectModel(id, approved = false) {
   } catch (err) {
     if (err.name === 'AbortError' || token !== loadToken) return;
     loadError = err.message;
-    showLoad(`Could not load ${m.name}: ${err.message}. Try another model or reload.`, 0, true);
+    showLoad(`Could not load ${m.name}: ${err.message}.`, 0, true);
+    els.retryLoad.hidden = false;
   } finally {
     if (token === loadToken) {
       loading = false;
       renderModelButton(); syncControls();
+      if (ready) await runComparison();
     }
   }
 }
 els.downloadModel.addEventListener('click', () => selectModel(current.id, true));
+els.retryLoad.addEventListener('click', () => selectModel(current.id));
 
 /* ---------- rendering ---------- */
 function icon(name) {
@@ -675,7 +699,7 @@ function renderStarters() {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'starter';
     const t = document.createElement('span'); t.textContent = tag;
     b.append(t, document.createTextNode(text));
-    b.addEventListener('click', () => { els.input.value = text; autosize(); els.input.focus(); if (ready && !running) submit(); });
+    b.addEventListener('click', () => { els.input.value = text; autosize(); els.input.focus(); });
     return b;
   }));
   els.input.placeholder = current?.runtime ? 'Message ' + current.name
@@ -708,6 +732,18 @@ function messageNode(msg, index, chat) {
     wrap.className = 'msg msg-user';
     const b = document.createElement('div'); b.className = 'bubble';
     const p = document.createElement('p'); p.className = 'text'; p.textContent = msg.text; b.append(p); wrap.append(b);
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'act';
+    edit.textContent = 'Edit and resend';
+    edit.addEventListener('click', () => {
+      if (running) return;
+      if (els.input.value.trim() && !confirm('Replace the current draft?')) return;
+      els.input.value = msg.text;
+      autosize();
+      els.input.focus();
+    });
+    b.append(edit);
     return { wrap };
   }
   wrap.className = 'msg msg-bot';
@@ -730,7 +766,7 @@ function fillMeta(meta, msg, index, chat) {
     try { await navigator.clipboard.writeText(msg.text); copy.lastChild.textContent = 'Copied'; setTimeout(() => { copy.lastChild.textContent = 'Copy'; }, 1400); } catch { /* clipboard blocked */ }
   });
   meta.append(copy);
-  if (chat && isBloomReply(msg)) {
+  if (chat && isBloomReply(msg) && !msg.noReply) {
     const addRate = (thumb, name, label, iconName) => {
       const b = document.createElement('button');
       b.type = 'button';
@@ -749,10 +785,35 @@ function fillMeta(meta, msg, index, chat) {
   if (last) {
     const rated = !!msg.thumb;
     const again = document.createElement('button'); again.type = 'button'; again.className = 'act';
-    again.append(icon('i-retry'), document.createTextNode(rated ? 'Try another' : 'Retry'));
+    again.append(icon('i-retry'), document.createTextNode(rated ? 'Generate another reply' : 'Regenerate'));
     again.addEventListener('click', () => rated ? addAlternative(index) : regenerate());
+    again.dataset.regenerate = '';
     again.disabled = !ready || running;
     meta.append(again);
+
+    const compare = document.createElement('button');
+    compare.type = 'button';
+    compare.className = 'act';
+    compare.textContent = 'Try with another model';
+    compare.disabled = running;
+    compare.addEventListener('click', () => {
+      if (running) return;
+      const dialog = $('[data-compare]');
+      const picker = dialog.querySelector('select');
+      const candidates = [newest || BASELINE, ...browserModels, apiModel].filter(
+        model => model && model.id !== msg.modelId
+      );
+      picker.replaceChildren(...candidates.map(model => new Option(talkingToLabel(model), model.id)));
+      dialog.showModal();
+      dialog.querySelector('form').onsubmit = async event => {
+        event.preventDefault();
+        const id = picker.value;
+        dialog.close();
+        comparison = { id, chat, msg };
+        await selectModel(id);
+      };
+    });
+    meta.append(compare);
   }
   if (msg.stats) {
     const s = document.createElement('span'); s.className = msg.stopped ? 'stopped' : ''; s.textContent = msg.stats; meta.append(s);
@@ -764,7 +825,7 @@ function fillMeta(meta, msg, index, chat) {
     const note = document.createElement('span'); note.className = 'rate-note';
     note.textContent = downs >= 2
       ? 'Both replies were poor. You can write a better answer for training.'
-      : 'Want a better reply? Try another, then rate that one too. Or write a better answer.';
+      : 'Want a better reply? Generate another reply, then rate that one too. Or write a better answer.';
     meta.append(note);
     const form = document.createElement('form'); form.className = 'better-answer';
     form.addEventListener('submit', e => { e.preventDefault(); saveBetterAnswer(chat, index, box.value); });
@@ -797,6 +858,7 @@ function renderAll() { renderHistory(); renderThread(); syncControls(); }
 
 /* ---------- scrolling ---------- */
 let stick = true;
+let stopReply;
 const nearBottom = () => els.thread.scrollHeight - els.thread.scrollTop - els.thread.clientHeight < 80;
 function scrollToBottom(force) {
   if (force || stick) {
@@ -816,7 +878,7 @@ function buildPrompt(chat, upto, text) {
   if (prefs.memory) {
     for (let i = upto - 1; i > 0; i--) {
       const bot = chat.messages[i], user = chat.messages[i - 1];
-      if (bot.role !== 'bot' || user.role !== 'user' || bot.kind !== current.kind || !isBloomReply(bot) || !bot.text) { i--; continue; }
+      if (bot.role !== 'bot' || user.role !== 'user' || bot.kind !== current.kind || !isBloomReply(bot) || bot.noReply || !bot.text) { i--; continue; }
       const pair = `User: ${user.text}\nAssistant: ${bot.text}\n`;
       if (pair.length + prompt.length > MEMORY_CHARS) break;
       prompt = pair + prompt; i--;
@@ -834,7 +896,7 @@ function buildChatMessages(chat, botIndex, text) {
   for (let i = userIndex - 1; i >= 0; i--) {
     const message = chat.messages[i];
     if (message.role === 'bot') {
-      if (!reply && message.modelId === current.id && message.text && !message.stats?.startsWith('Error:')) reply = message;
+      if (!reply && message.modelId === current.id && !message.noReply && message.text && !message.stats?.startsWith('Error:')) reply = message;
       continue;
     }
     if (!reply) continue;
@@ -855,9 +917,8 @@ function syncControls() {
   els.clearCache.disabled = loading || clearingCache;
   els.apiConnect.disabled = !families.length || running || clearingCache;
   els.apiDisconnect.disabled = running || clearingCache;
-  els.starters.querySelectorAll('button').forEach(b => { b.disabled = !ready; });
   document.querySelectorAll('[data-new-chat]').forEach(b => { b.disabled = running; });
-  els.messages.querySelectorAll('.meta .act').forEach(b => { if (b.textContent === 'Retry' || b.textContent === 'Try another') b.disabled = !ready || running; });
+  els.messages.querySelectorAll('[data-regenerate]').forEach(b => { b.disabled = !ready || running; });
 }
 function newChat() {
   if (running) return;
@@ -869,30 +930,62 @@ async function runGeneration(chat, botIndex, userText) {
   const node = els.messages.children[botIndex];
   const p = node.querySelector('.text'), meta = node.querySelector('.meta');
   node.classList.add('generating');
-  p.replaceChildren();
-  const dots = document.createElement('span'); dots.className = 'thinking'; dots.append(document.createElement('i'), document.createElement('i'), document.createElement('i'));
-  p.append(dots);
+  const progress = document.createElement('span');
+  progress.className = 'reply-progress';
+  progress.textContent = 'Waiting for the first word…';
+  p.replaceChildren(progress);
+  const slowReply = setTimeout(() => {
+    progress.textContent = 'Still waiting for the first word. You can stop and try a smaller model.';
+  }, 12000);
+  const activeBackend = backend;
+  let stopping = false;
+  let stopTimeout;
+  stopReply = () => {
+    if (stopping) return;
+    stopping = true;
+    clearTimeout(slowReply);
+    if (progress.isConnected) progress.textContent = 'Stopping…';
+    activeBackend.stop();
+    if (activeBackend !== apiBackend) {
+      stopTimeout = setTimeout(() => {
+        ready = false;
+        loadError = 'Stopped';
+        showLoad('Reply stopped. Load the model again to continue.', 0, true);
+        els.retryLoad.hidden = false;
+        renderModelButton();
+        activeBackend.dispose();
+      }, 2000);
+    }
+  };
   running = true; stick = true; syncControls();
-  backend.setHidden(document.hidden);
+  activeBackend.setHidden(document.hidden);
   const chatMode = chatty(current.kind);
   try {
     const input = current.runtime
       ? { messages: buildChatMessages(chat, botIndex, userText) }
       : { prompt: buildPrompt(chat, botIndex - 1, userText), chat: chatMode };
-    const res = await backend.generate({
+    const res = await activeBackend.generate({
       ...input, temp: Number(prefs.temp), limit: Number(prefs.length), economy: !!prefs.economy
     }, ev => {
       const t = chatMode ? ev.text.replace(/^\s+/, '') : ev.text;
-      if (t) { p.textContent = t; msg.text = t; }
+      if (t && !stopping) { clearTimeout(slowReply); p.textContent = t; msg.text = t; }
       scrollToBottom();
     });
-    msg.text = res.text || '';
-    if (!msg.text.trim()) msg.text = chatMode ? '(No reply. Try again or raise the temperature.)' : '(No text generated.)';
+    msg.text = res.text || msg.text;
     msg.stopped = res.reason === 'Stopped';
+    msg.noReply = !msg.text.trim() || res.reason.startsWith('Generation failed');
+    if (!msg.text.trim()) msg.text = msg.stopped ? 'Stopped before the reply started.' : 'No reply. Try again.';
+
     msg.stats = res.count ? `${res.reason} · ${res.count} ${res.units} · ${res.rate.toFixed(1)}/s` : res.reason;
   } catch (err) {
-    msg.text = msg.text || 'Generation failed.';
-    msg.stats = 'Error: ' + err.message;
+    msg.stopped = stopping;
+    msg.noReply = !stopping || !msg.text.trim();
+    msg.text = msg.text || (stopping ? 'Stopped before the reply started.' : 'Generation failed.');
+    msg.stats = stopping ? 'Stopped' : 'Error: ' + err.message;
+  } finally {
+    clearTimeout(slowReply);
+    clearTimeout(stopTimeout);
+    stopReply = undefined;
   }
   delete msg.pending;
   p.textContent = msg.text;
@@ -921,6 +1014,15 @@ async function submit() {
   scrollToBottom(true);
   await runGeneration(chat, len - 1, text);
 }
+$('[data-compare-close]').addEventListener('click', () => $('[data-compare]').close());
+$('[data-clear-chats]').addEventListener('click', () => {
+  if (running || !store.chats.length || !confirm('Delete all chats saved in this browser?')) return;
+  store.chats = [];
+  store.activeId = null;
+  saveStore();
+  renderAll();
+});
+
 async function regenerate() {
   const chat = activeChat();
   if (!chat || running || !ready) return;
@@ -935,6 +1037,14 @@ async function regenerate() {
   oldNode.replaceWith(messageNode(chat.messages[i], i, chat).wrap);
   await runGeneration(chat, i, userText);
 }
+async function runComparison() {
+  if (!comparison || current.id !== comparison.id) return;
+  const { chat, msg } = comparison;
+  comparison = null;
+  const index = chat.messages.indexOf(msg);
+  if (activeChat() === chat && index === chat.messages.length - 1) await addAlternative(index);
+}
+
 async function addAlternative(fromIndex) {
   const chat = activeChat();
   if (!chat || running || !ready) return;
@@ -969,7 +1079,7 @@ els.input.addEventListener('keydown', e => {
 });
 els.form.addEventListener('submit', e => {
   e.preventDefault();
-  if (running) { backend.stop(); return; }
+  if (running) { stopReply?.(); return; }
   submit();
 });
 document.querySelectorAll('[data-new-chat]').forEach(b => b.addEventListener('click', newChat));
@@ -1031,6 +1141,11 @@ els.clearCache.addEventListener('click', async () => {
   syncControls();
   setTimeout(() => { els.clearCache.textContent = 'Remove downloaded models from this browser'; }, 2000);
 });
+$('[data-api-close]').addEventListener('click', () => $('[data-api-dialog]').close());
+$('[data-api-dialog]').addEventListener('close', () => {
+  els.apiKey.value = '';
+  els.modelButton.focus();
+});
 els.apiForm.addEventListener('submit', event => {
   event.preventDefault();
   if (!families.length || running || clearingCache) return;
@@ -1050,6 +1165,7 @@ els.apiForm.addEventListener('submit', event => {
   els.apiDisconnect.hidden = false;
   previous?.dispose();
   selectModel(apiModel.id);
+  $('[data-api-dialog]').close();
 });
 els.apiDisconnect.addEventListener('click', () => {
   if (!apiModel || running || clearingCache) return;

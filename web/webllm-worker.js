@@ -28,7 +28,8 @@ async function load(msg, post) {
   }
 
   engine = await CreateMLCEngine(msg.modelId, {
-    initProgressCallback: ({ progress }) => post({
+    initProgressCallback: ({ progress, text }) => post({
+      detail: text,
       type: 'progress-load',
       progress: Number.isFinite(progress) ? Math.max(0, Math.min(1, progress)) : null
     })
