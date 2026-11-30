@@ -24,6 +24,7 @@ The same notebook runs on Colab, Kaggle, or a local checkout (CUDA, then MPS, th
 
 GitHub is the canonical home for project documentation, source code, technical decisions and issues.
 
+- [Bloom Hub](web/) — browser chat app and local development instructions.
 - [Design system](DESIGN.md) — shared visual standards for Bloom websites and tools.
 - [Architecture](docs/architecture.md) — model and collaborative training protocol.
 - [Roadmap](docs/roadmap.md) — development milestones.
