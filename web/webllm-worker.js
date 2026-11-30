@@ -2,6 +2,7 @@ import { CreateMLCEngine, deleteModelAllInfoInCache, hasModelInCache } from '@ml
 import { browserModels } from './models.js';
 
 let engine;
+let model;
 let stopped = false;
 let hidden = false;
 let economy = false;
@@ -12,9 +13,12 @@ function stop() {
 }
 
 async function load(msg, post) {
+  model = browserModels.find(candidate => candidate.webllmId === msg.modelId);
+  if (!model) throw new Error('Unknown browser model');
   const adapter = await self.navigator.gpu?.requestAdapter();
-  if (!adapter?.features.has('shader-f16')) {
-    throw new Error('Qwen needs a WebGPU device with 16-bit shader support');
+  if (!adapter) throw new Error('This model needs WebGPU. Bloom can also run without it');
+  if (model.requiresF16 && !adapter.features.has('shader-f16')) {
+    throw new Error('This model needs 16-bit shader support. Try SmolLM2 360M or Bloom');
   }
 
   const cached = await hasModelInCache(msg.modelId);
@@ -48,7 +52,8 @@ async function generate(msg, post) {
         temperature: msg.temp,
         max_tokens: msg.limit,
         stream: true,
-        stream_options: { include_usage: true }
+        stream_options: { include_usage: true },
+        ...(model.id.startsWith('qwen3') ? { extra_body: { enable_thinking: false } } : {})
       });
       for await (const chunk of chunks) {
         if (stopped) stop();

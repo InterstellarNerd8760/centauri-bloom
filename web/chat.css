@@ -299,6 +299,8 @@ svg { width: 1.15rem; height: 1.15rem; flex: none; }
   margin-inline-start: auto;
 }
 
+.settings { max-height: 78dvh; overflow-y: auto; }
+
 .api-settings {
   display: grid;
   gap: .55rem;

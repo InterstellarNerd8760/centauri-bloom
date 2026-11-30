@@ -11,7 +11,7 @@ const PREF_KEY = 'bloom-chat-prefs-v1';
 const SESSION_KEY = 'bloom-chat-session-v1';
 const RATINGS_KEY = 'bloom-chat-ratings-v1';
 // The standalone app uses the existing ratings service in production.
-const RATINGS_API = location.hostname === 'chat.westonrosch.com'
+const RATINGS_API = ['chat.westonrosch.com', 'westonrosch.com', 'www.westonrosch.com'].includes(location.hostname)
   ? 'https://westonrosch.com/api/bloom-ratings' : null;
 const MAX_CHATS = 60;
 const MEMORY_CHARS = 1400;

@@ -1,7 +1,7 @@
 # Bloom Hub
 
 Bloom Hub runs inference in the browser. The default is the newest discovered Bloom
-Chat checkpoint. The model picker also offers Qwen2.5 0.5B Instruct via WebLLM
+Chat checkpoint. The model picker also offers six WebLLM models
 on devices with compatible WebGPU support.
 
 ```sh
@@ -21,12 +21,12 @@ The app uses the existing chat, settings, and cache keys, so data stored on
 Browser history on `westonrosch.com/chat/` belongs to the apex domain and is
 separate.
 
-The standalone Worker config serves only `dist/`. Test on a Workers preview
-before reassigning `chat.westonrosch.com` from the personal-site Worker. The
-`/chat/` aliases serve the same app and keep incoming model links working.
-The canonical host submits explicit Bloom ratings to the existing API at
-`westonrosch.com/api/bloom-ratings`. Local and preview hosts keep ratings in
-the browser. Qwen replies have no training feedback controls.
+For the existing personal-site Worker, build with `npm run build -- --base=/chat/`
+and serve those assets under `/chat/`. This keeps both chat addresses and their
+browser history accessible while the hub's source lives here. The standalone
+Worker config can also serve `dist/` directly when built with the default base.
+The production hosts submit explicit Bloom ratings to the existing API at
+`westonrosch.com/api/bloom-ratings`. Other hosts keep ratings in the browser.
 
 ## OpenRouter
 
@@ -45,9 +45,13 @@ approximate model artifact sizes. WebLLM's GPU memory estimates use a 4K context
 
 | Model | WebLLM variant | Download | Est. GPU memory | License | Role |
 | --- | --- | ---: | ---: | --- | --- |
-| Qwen2.5 0.5B Instruct | q4f16_1 | 265 MiB | 945 MB | Apache-2.0 | In the draft hub |
+| Qwen2.5 0.5B Instruct | q4f16_1 | 265 MiB | 945 MB | Apache-2.0 | General chat |
 | SmolLM2 360M Instruct | q4f16_1 | 194 MiB | 376 MB | Apache-2.0 | Next pick for low memory |
-| SmolLM2 360M Instruct | q4f32_1 | 194 MiB | 580 MB | Apache-2.0 | Same model for WebGPU devices without shader-f16 |
+| SmolLM2 360M Instruct | q4f32_1 | 194 MiB | 580 MB | Apache-2.0 | Included for WebGPU devices without shader-f16 |
+| SmolLM2 135M Instruct | q0f16 | 257 MiB | 360 MB | Apache-2.0 | Included as a comparison for Bloom |
+| TinyLlama 1.1B Chat | q4f16_1 | 591 MiB | 697 MB | Apache-2.0 | Included with a 2K context |
+| Qwen3 0.6B | q4f16_1 | 331 MiB | 1.4 GB | Apache-2.0 | Included for general chat |
+| Qwen3.5 0.8B | q4f16_1 | 417 MiB | 1.6 GB | Apache-2.0 | Included for general chat |
 | Qwen2.5 Coder 0.5B Instruct | q4f16_1 | 265 MiB | 945 MB | Apache-2.0 | Small coding option |
 | Qwen2.5 1.5B Instruct | q4f16_1 | 828 MiB | 1.6 GB | Apache-2.0 | Larger desktop option |
 
