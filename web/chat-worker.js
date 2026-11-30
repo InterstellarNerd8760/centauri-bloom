@@ -124,7 +124,7 @@ async function generate(msg) {
   running = true;
   cancelled = false;
   const temp = Number(msg.temp) || 0.8;
-  const limit = Math.min(256, Math.max(1, Number(msg.limit) || 128));
+  const limit = CFG.context;
   const chat = !!msg.chat;
   const prompt = String(msg.prompt || '');
   const ids = BPE ? BPE.encode(prompt) : Array.from(utf8Enc.encode(prompt));
