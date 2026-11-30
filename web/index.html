@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-Q6MDTRSW0F"></script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-Q6MDTRSW0F');</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#05080f">
@@ -93,6 +91,16 @@
           <label class="toggle"><input type="checkbox" data-memory> <span>Include earlier messages<small>Chat models only. Earlier messages generated with the selected runtime may be included.</small></span></label>
           <label class="toggle"><input type="checkbox" data-economy> <span>Battery saver<small>Pauses Bloom between tokens and stops generation when the tab is hidden.</small></span></label>
           <button class="text-btn" type="button" data-clear-cache>Remove downloaded models from this browser</button>
+          <form class="api-settings" data-api-form>
+            <p class="settings-title">OpenRouter</p>
+            <label class="field"><span>Model ID</span><input data-api-model type="text" placeholder="provider/model" required maxlength="160" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+            <label class="field"><span>API key</span><input data-api-key type="password" required maxlength="256" autocomplete="off"></label>
+            <p class="api-note">The key lasts until reload. Prompts sent to API models leave this device and may incur charges on your OpenRouter account.</p>
+            <button class="text-btn" type="submit" data-api-connect>Use OpenRouter</button>
+            <button class="text-btn" type="button" data-api-disconnect hidden>Disconnect</button>
+            <p class="api-note" data-api-status role="status"></p>
+            <p class="api-note"><a href="https://openrouter.ai/models" target="_blank" rel="noopener noreferrer">Find a model ID</a></p>
+          </form>
         </div>
       </header>
 

@@ -298,3 +298,24 @@ svg { width: 1.15rem; height: 1.15rem; flex: none; }
   flex: none;
   margin-inline-start: auto;
 }
+
+.api-settings {
+  display: grid;
+  gap: .55rem;
+  border-top: 1px solid var(--line);
+  padding-top: .8rem;
+}
+.api-settings .field { align-items: baseline; }
+.api-settings input {
+  min-width: 0;
+  max-width: 12rem;
+  font: inherit;
+  color: inherit;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: .3rem .45rem;
+}
+.api-note { color: var(--text-2); font-size: .75rem; margin: 0; }
+.api-note:empty { display: none; }
+.api-note a { color: var(--sage); }

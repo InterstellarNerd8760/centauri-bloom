@@ -2,6 +2,7 @@
 // Explicit ratings on Bloom replies can be shared with the training project.
 import { hasWeightFile, pickWeightFile, WEIGHTS_FILE } from './bloom/inference.js';
 import { browserModels } from './models.js';
+import { createOpenRouterBackend } from './openrouter.js';
 
 const HF = 'https://huggingface.co';
 const ORG = 'Centauri-Bloom';
@@ -64,7 +65,7 @@ function revisionLabel(m) {
 }
 function talkingToLabel(m) {
   if (!m) return 'Talking to: Bloom';
-  if (m.id === 'baseline-001' || m.runtime === 'webllm') return `Talking to: ${m.name}`;
+  if (m.id === 'baseline-001' || m.runtime) return `Talking to: ${m.name}`;
   const rev = revisionLabel(m);
   const hf = !rev ? '' : rev.startsWith('PR #') ? `HF ${rev}` : rev === 'Main' ? 'HF main' : rev;
   return `Talking to: Bloom ${plainName(m)}${hf ? ' · ' + hf : ''}`;
@@ -109,6 +110,8 @@ const els = {
   memory: $('[data-memory]'), economy: $('[data-economy]'), clearCache: $('[data-clear-cache]'),
   load: $('[data-load]'), loadText: $('[data-load-text]'), loadFill: $('[data-load-fill]'),
   downloadModel: $('[data-download-model]'),
+  apiForm: $('[data-api-form]'), apiModel: $('[data-api-model]'), apiKey: $('[data-api-key]'),
+  apiConnect: $('[data-api-connect]'), apiDisconnect: $('[data-api-disconnect]'), apiStatus: $('[data-api-status]'),
   thread: $('[data-thread]'), empty: $('[data-empty]'), starters: $('[data-starters]'), messages: $('[data-messages]'),
   form: $('[data-form]'), input: $('[data-input]'), send: $('[data-send]'), note: $('[data-note]'), talkingTo: $('[data-talking-to]'), jump: $('[data-jump]'), downloadRatings: $('[data-download-ratings]')
 };
@@ -148,7 +151,7 @@ function rememberRating(rec) {
 function botDraft() {
   return {
     role: 'bot', text: '', pending: true,
-    modelId: current.id, modelName: current.runtime === 'webllm' ? current.name : 'Bloom ' + plainName(current),
+    modelId: current.id, modelName: current.runtime ? current.name : 'Bloom ' + plainName(current),
     modelVersion: revisionLabel(current), kind: current.kind, runtime: current.runtime || 'bloom',
     modelRepo: current.repo || null,
     modelRev: current.rev || (current && current.id === 'baseline-001' ? 'baseline-001' : null),
@@ -158,7 +161,7 @@ function botDraft() {
   };
 }
 function isBloomReply(msg) {
-  return msg.runtime !== 'webllm';
+  return !msg.runtime || msg.runtime === 'bloom';
 }
 function modelIdOf(msg) {
   return (msg && msg.modelId) || (current && current.id) || '';
@@ -404,6 +407,8 @@ function createBackend(runtime) {
   };
 }
 let backend = null;
+let apiModel = null;
+let apiBackend = null;
 
 /* ---------- model catalog ---------- */
 let families = [];         // [{ name, kind, size, desc, versions: [model] }]
@@ -544,12 +549,13 @@ function renderModelMenu() {
     addModelOption(local, m, m.name, `About ${m.downloadMiB} MiB · WebGPU · ${m.license}`);
   }
   els.modelMenu.append(local);
+  if (apiModel) addModelOption(els.modelMenu, apiModel, apiModel.name, 'OpenRouter · sends prompts online');
 }
 function renderModelButton() {
   if (current) {
-    const webllm = current.runtime === 'webllm';
-    els.modelName.textContent = webllm ? current.name : current === newest ? `Bloom ${plainName(current)}` : plainName(current);
-    els.modelVersion.textContent = webllm ? 'WebGPU' : current === newest ? 'newest' : revisionLabel(current);
+    const runtime = current.runtime;
+    els.modelName.textContent = runtime ? current.name : current === newest ? `Bloom ${plainName(current)}` : plainName(current);
+    els.modelVersion.textContent = runtime === 'api' ? 'OpenRouter' : runtime === 'webllm' ? 'WebGPU' : current === newest ? 'newest' : revisionLabel(current);
   } else {
     els.modelName.textContent = 'Bloom';
     els.modelVersion.textContent = '';
@@ -574,16 +580,23 @@ async function selectModel(id, approved = false) {
   const m = models.get(id) || models.get(families[0]?.versions[0]?.id) || BASELINE;
   if (running || clearingCache) return;
   current = m; prefs.modelId = m.id; savePrefs();
-  if (loaded === m.id && ready) { renderModelMenu(); renderStarters(); renderModelButton(); return; }
+  if (loaded === m.id && ready && (m.runtime !== 'api' || backend === apiBackend)) { renderModelMenu(); renderStarters(); renderModelButton(); return; }
   const token = ++loadToken;
   ready = false; loading = true; loadError = null;
   els.downloadModel.hidden = true;
   els.note.textContent = 'Runs on your device';
   renderModelMenu(); renderStarters(); renderModelButton(); syncControls();
-  backend?.dispose();
+  if (backend !== apiBackend) backend?.dispose();
   backend = null;
 
   try {
+    if (m.runtime === 'api') {
+      backend = apiBackend;
+      loaded = m.id; ready = true;
+      els.load.hidden = true;
+      els.note.textContent = 'Prompts are sent to OpenRouter and the selected provider.';
+      return;
+    }
     if (m.runtime === 'webllm') {
       showLoad(`Checking ${m.name}…`, null);
       backend = createBackend('webllm');
@@ -665,7 +678,7 @@ function renderStarters() {
     b.addEventListener('click', () => { els.input.value = text; autosize(); els.input.focus(); if (ready && !running) submit(); });
     return b;
   }));
-  els.input.placeholder = current?.runtime === 'webllm' ? 'Message ' + current.name
+  els.input.placeholder = current?.runtime ? 'Message ' + current.name
     : kind === 'chat' ? 'Message Bloom' : 'Start some text for Bloom to continue';
 }
 function renderHistory() {
@@ -811,7 +824,7 @@ function buildPrompt(chat, upto, text) {
   }
   return prompt;
 }
-function buildWebLLMMessages(chat, botIndex, text) {
+function buildChatMessages(chat, botIndex, text) {
   const messages = [{ role: 'user', content: text }];
   if (!prefs.memory) return messages;
 
@@ -840,6 +853,8 @@ function syncControls() {
   els.send.disabled = running ? false : !(ready && hasText);
   els.modelButton.disabled = running || clearingCache;
   els.clearCache.disabled = loading || clearingCache;
+  els.apiConnect.disabled = !families.length || running || clearingCache;
+  els.apiDisconnect.disabled = running || clearingCache;
   els.starters.querySelectorAll('button').forEach(b => { b.disabled = !ready; });
   document.querySelectorAll('[data-new-chat]').forEach(b => { b.disabled = running; });
   els.messages.querySelectorAll('.meta .act').forEach(b => { if (b.textContent === 'Retry' || b.textContent === 'Try another') b.disabled = !ready || running; });
@@ -861,8 +876,8 @@ async function runGeneration(chat, botIndex, userText) {
   backend.setHidden(document.hidden);
   const chatMode = chatty(current.kind);
   try {
-    const input = current.runtime === 'webllm'
-      ? { messages: buildWebLLMMessages(chat, botIndex, userText) }
+    const input = current.runtime
+      ? { messages: buildChatMessages(chat, botIndex, userText) }
       : { prompt: buildPrompt(chat, botIndex - 1, userText), chat: chatMode };
     const res = await backend.generate({
       ...input, temp: Number(prefs.temp), limit: Number(prefs.length), economy: !!prefs.economy
@@ -1015,6 +1030,43 @@ els.clearCache.addEventListener('click', async () => {
   clearingCache = false;
   syncControls();
   setTimeout(() => { els.clearCache.textContent = 'Remove downloaded models from this browser'; }, 2000);
+});
+els.apiForm.addEventListener('submit', event => {
+  event.preventDefault();
+  if (!families.length || running || clearingCache) return;
+  const model = els.apiModel.value.trim();
+  const key = els.apiKey.value.trim();
+  if (!/^[\w.-]+\/[\w.:-]+$/.test(model) || !key || /\s/.test(key)) {
+    els.apiStatus.textContent = 'Enter an OpenRouter key and a model ID in provider/model format.';
+    return;
+  }
+  const previous = apiBackend;
+  if (apiModel) models.delete(apiModel.id);
+  apiBackend = createOpenRouterBackend(key, model);
+  apiModel = { id: 'openrouter:' + model, name: model, runtime: 'api', kind: 'chat' };
+  models.set(apiModel.id, apiModel);
+  els.apiKey.value = '';
+  els.apiStatus.textContent = 'Key loaded for this tab. Send a message to verify it.';
+  els.apiDisconnect.hidden = false;
+  previous?.dispose();
+  selectModel(apiModel.id);
+});
+els.apiDisconnect.addEventListener('click', () => {
+  if (!apiModel || running || clearingCache) return;
+  const selected = current === apiModel;
+  models.delete(apiModel.id);
+  apiBackend.dispose();
+  apiBackend = null;
+  apiModel = null;
+  els.apiKey.value = '';
+  els.apiDisconnect.hidden = true;
+  els.apiStatus.textContent = 'Disconnected.';
+  if (selected) selectModel((newest || families[0]?.versions[0] || BASELINE).id);
+  else renderModelMenu();
+});
+window.addEventListener('pagehide', () => apiBackend?.dispose());
+window.addEventListener('pageshow', event => {
+  if (event.persisted && apiModel) location.reload();
 });
 document.addEventListener('visibilitychange', () => { if (backend) backend.setHidden(document.hidden); });
 
