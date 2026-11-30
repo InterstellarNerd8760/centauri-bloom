@@ -1,0 +1,16 @@
+{
+  "name": "centauri-bloom-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 8788 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --port 8788 --strictPort"
+  },
+  "dependencies": {
+    "@mlc-ai/web-llm": "0.2.89"
+  },
+  "devDependencies": {
+    "vite": "8.4.0"
+  }
+}
