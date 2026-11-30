@@ -321,7 +321,7 @@ svg { width: 1.15rem; height: 1.15rem; flex: none; }
 .api-note a { color: var(--sage); }
 
 .settings label[hidden] { display: none; }
-dialog[data-api-dialog] { width: min(24rem, 90vw); padding: 1rem; background: var(--bg-2); color: var(--text); border: 1px solid var(--line); border-radius: 12px; }
-dialog[data-api-dialog]::backdrop { background: rgb(0 0 0 / .55); }
+dialog[data-api-dialog], dialog[data-compare] { width: min(24rem, 90vw); padding: 1rem; background: var(--bg-2); color: var(--text); border: 1px solid var(--line); border-radius: 12px; }
+dialog[data-api-dialog]::backdrop, dialog[data-compare]::backdrop { background: rgb(0 0 0 / .55); }
 [data-api-close] { float: right; }
 .api-settings { clear: both; border: 0; }

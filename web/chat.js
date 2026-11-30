@@ -579,6 +579,7 @@ function renderModelButton() {
 
 /* ---------- loading ---------- */
 let loadError = null;
+let comparison = null;
 function showLoad(text, fraction, isError) {
   els.load.hidden = false;
   els.load.classList.toggle('error', !!isError);
@@ -592,8 +593,9 @@ const engineLabel = e => !e ? '' : e.backend === 'webgpu' ? "'s GPU" : e.backend
 async function selectModel(id, approved = false) {
   const m = models.get(id) || models.get(families[0]?.versions[0]?.id) || BASELINE;
   if (running || clearingCache) return;
+  if (comparison && comparison.id !== m.id) comparison = null;
   current = m; prefs.modelId = m.id; savePrefs();
-  if (loaded === m.id && ready && (m.runtime !== 'api' || backend === apiBackend)) { renderModelMenu(); renderStarters(); renderModelButton(); return; }
+  if (loaded === m.id && ready && (m.runtime !== 'api' || backend === apiBackend)) { renderModelMenu(); renderStarters(); renderModelButton(); await runComparison(); return; }
   const token = ++loadToken;
   ready = false; loading = true; loadError = null;
   els.downloadModel.hidden = true;
@@ -679,6 +681,7 @@ async function selectModel(id, approved = false) {
     if (token === loadToken) {
       loading = false;
       renderModelButton(); syncControls();
+      if (ready) await runComparison();
     }
   }
 }
@@ -729,6 +732,18 @@ function messageNode(msg, index, chat) {
     wrap.className = 'msg msg-user';
     const b = document.createElement('div'); b.className = 'bubble';
     const p = document.createElement('p'); p.className = 'text'; p.textContent = msg.text; b.append(p); wrap.append(b);
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'act';
+    edit.textContent = 'Edit and resend';
+    edit.addEventListener('click', () => {
+      if (running) return;
+      if (els.input.value.trim() && !confirm('Replace the current draft?')) return;
+      els.input.value = msg.text;
+      autosize();
+      els.input.focus();
+    });
+    b.append(edit);
     return { wrap };
   }
   wrap.className = 'msg msg-bot';
@@ -770,10 +785,35 @@ function fillMeta(meta, msg, index, chat) {
   if (last) {
     const rated = !!msg.thumb;
     const again = document.createElement('button'); again.type = 'button'; again.className = 'act';
-    again.append(icon('i-retry'), document.createTextNode(rated ? 'Try another' : 'Retry'));
+    again.append(icon('i-retry'), document.createTextNode(rated ? 'Generate another reply' : 'Regenerate'));
     again.addEventListener('click', () => rated ? addAlternative(index) : regenerate());
+    again.dataset.regenerate = '';
     again.disabled = !ready || running;
     meta.append(again);
+
+    const compare = document.createElement('button');
+    compare.type = 'button';
+    compare.className = 'act';
+    compare.textContent = 'Try with another model';
+    compare.disabled = running;
+    compare.addEventListener('click', () => {
+      if (running) return;
+      const dialog = $('[data-compare]');
+      const picker = dialog.querySelector('select');
+      const candidates = [newest || BASELINE, ...browserModels, apiModel].filter(
+        model => model && model.id !== msg.modelId
+      );
+      picker.replaceChildren(...candidates.map(model => new Option(talkingToLabel(model), model.id)));
+      dialog.showModal();
+      dialog.querySelector('form').onsubmit = async event => {
+        event.preventDefault();
+        const id = picker.value;
+        dialog.close();
+        comparison = { id, chat, msg };
+        await selectModel(id);
+      };
+    });
+    meta.append(compare);
   }
   if (msg.stats) {
     const s = document.createElement('span'); s.className = msg.stopped ? 'stopped' : ''; s.textContent = msg.stats; meta.append(s);
@@ -785,7 +825,7 @@ function fillMeta(meta, msg, index, chat) {
     const note = document.createElement('span'); note.className = 'rate-note';
     note.textContent = downs >= 2
       ? 'Both replies were poor. You can write a better answer for training.'
-      : 'Want a better reply? Try another, then rate that one too. Or write a better answer.';
+      : 'Want a better reply? Generate another reply, then rate that one too. Or write a better answer.';
     meta.append(note);
     const form = document.createElement('form'); form.className = 'better-answer';
     form.addEventListener('submit', e => { e.preventDefault(); saveBetterAnswer(chat, index, box.value); });
@@ -878,7 +918,7 @@ function syncControls() {
   els.apiConnect.disabled = !families.length || running || clearingCache;
   els.apiDisconnect.disabled = running || clearingCache;
   document.querySelectorAll('[data-new-chat]').forEach(b => { b.disabled = running; });
-  els.messages.querySelectorAll('.meta .act').forEach(b => { if (b.textContent === 'Retry' || b.textContent === 'Try another') b.disabled = !ready || running; });
+  els.messages.querySelectorAll('[data-regenerate]').forEach(b => { b.disabled = !ready || running; });
 }
 function newChat() {
   if (running) return;
@@ -974,6 +1014,15 @@ async function submit() {
   scrollToBottom(true);
   await runGeneration(chat, len - 1, text);
 }
+$('[data-compare-close]').addEventListener('click', () => $('[data-compare]').close());
+$('[data-clear-chats]').addEventListener('click', () => {
+  if (running || !store.chats.length || !confirm('Delete all chats saved in this browser?')) return;
+  store.chats = [];
+  store.activeId = null;
+  saveStore();
+  renderAll();
+});
+
 async function regenerate() {
   const chat = activeChat();
   if (!chat || running || !ready) return;
@@ -988,6 +1037,14 @@ async function regenerate() {
   oldNode.replaceWith(messageNode(chat.messages[i], i, chat).wrap);
   await runGeneration(chat, i, userText);
 }
+async function runComparison() {
+  if (!comparison || current.id !== comparison.id) return;
+  const { chat, msg } = comparison;
+  comparison = null;
+  const index = chat.messages.indexOf(msg);
+  if (activeChat() === chat && index === chat.messages.length - 1) await addAlternative(index);
+}
+
 async function addAlternative(fromIndex) {
   const chat = activeChat();
   if (!chat || running || !ready) return;

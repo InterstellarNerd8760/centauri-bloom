@@ -62,7 +62,8 @@
       <p class="side-label">Recent</p>
       <nav class="history" data-history aria-label="Saved chats"></nav>
       <div class="sidebar-foot">
-        <p>Chats stay in this browser. Rating a Bloom reply shares the prompt and reply for training.</p>
+        <p>Chat history is saved in this browser. OpenRouter sends your messages to its model provider. Rating a Bloom reply shares the prompt and reply for training.</p>
+        <p><button class="text-btn" type="button" data-clear-chats>Clear chats</button></p>
         <p><button class="text-btn" type="button" data-download-ratings>Download my ratings</button></p>
         <p><a href="https://westonrosch.com/projects/centauri-bloom/">About Centauri Bloom</a> · <a href="https://westonrosch.com/">westonrosch.com</a></p>
       </div>
@@ -93,6 +94,13 @@
           <button class="text-btn" type="button" data-clear-cache>Remove downloaded models from this browser</button>
 
         </div>
+        <dialog data-compare aria-label="Try with another model">
+          <form>
+            <label>Model <select required></select></label>
+            <button type="submit">Generate reply</button>
+            <button type="button" data-compare-close>Cancel</button>
+          </form>
+        </dialog>
         <dialog data-api-dialog aria-label="OpenRouter connection"><button type="button" data-api-close>Close</button>
           <form class="api-settings" data-api-form>
             <p class="settings-title">OpenRouter</p>
