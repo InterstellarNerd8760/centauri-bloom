@@ -1,7 +1,7 @@
 # Bloom Hub
 
-Bloom Hub runs inference in the browser. The default is the newest discovered Bloom
-Chat checkpoint. The model picker also offers six WebLLM models
+Bloom Hub runs inference in the browser. The default is the latest Bloom Text 0.3
+checkpoint (newest chat model if Text 0.3 is unavailable). The model picker also offers six WebLLM models
 on devices with compatible WebGPU support.
 
 ```sh
