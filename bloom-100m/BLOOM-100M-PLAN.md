@@ -1,6 +1,6 @@
-# Bloom 100M: from-scratch training plan (draft, nothing launched)
+# Bloom 100M: from-scratch training plan
 
-Written Nov 30, 2026 by Alcor (Bloom Training); updated 1:35 PM PT after Weston's go for box-side work. Still no Kaggle or Modal runs, no HF uploads, no commits.
+Written Nov 30, 2026 by Alcor (Bloom Training); updated 1:35 PM PT after Weston's go for box-side work. Updated 6:30 PM PT: Weston said go on the PR, private dataset, HF repo and speed test. The code is in a PR (not merged); Kaggle notebooks are ready but not launched.
 "Measured" means it came from real run logs. "Estimate" means I worked it out from those logs and it needs checking.
 
 ## 0. What the past runs tell us
@@ -94,10 +94,10 @@ Written Nov 30, 2026 by Alcor (Bloom Training); updated 1:35 PM PT after Weston'
 - **Smoke runs:** the full 100M model does forward + backward on CPU, with starting loss 9.86 against ln(16384) = 9.70. A tiny 2.5M model trained 782 steps on the sample shards: val bits per byte fell from 2.51 to 2.27, and the export worked.
 - The box tokenizer was trained on only about 8 MB of samples. The real one gets trained in step 2 below.
 
-**Once Weston approves:**
-1. A GitHub PR to centauri-bloom adding this code (it isn't a tiny change).
-2. A Kaggle CPU notebook (no GPU quota) runs `python -m bloom100m.build_data --out /kaggle/working/data`. It trains the tokenizer on about 400M characters, streams the 2B tokens and writes about 4 GB of shards. Then save that output as a **private Kaggle dataset**.
-3. A 30-min Kaggle T4×2 speed test (1 GPU vs `torchrun` on 2). After that, start session 1 of pretraining.
-4. Create HF repo **Centauri-Bloom/Bloom-Text-0.3** for checkpoint PRs, never touching `model.safetensors` on main.
+**Status after Weston's go (Nov 30, 6:30 PM PT):**
+1. This folder is in a GitHub PR to centauri-bloom, for Weston to review (not merged).
+2. `kaggle/bloom-100m-shard-builder.ipynb` (CPU, internet on, no secrets) trains the tokenizer on about 400M characters, streams the 2B tokens and writes about 4 GB of shards. Estimated 45 min–2 h on Kaggle CPU (box measurement: 150M tokens in 113 s on 8 cores). Then Save Version and make the output the **private** dataset `westonrosch/bloom-100m-shards`.
+3. `kaggle/bloom-100m-speed-test.ipynb` (GPU T4 x2, internet on, no secrets): 1 GPU vs `torchrun` on 2, plus a GPU resume check. Estimated 20–30 min. After that, start session 1 of pretraining.
+4. HF repo **Centauri-Bloom/Bloom-Text-0.3** (public, like Bloom-Chat-0.2; not created yet because the current token can't create repos in the org) will hold only a model card on main; checkpoints go in as PRs, never touching `model.safetensors` on main. Bloom-Chat-0.3 comes later.
 
-**Needs Weston's go:** the PR, the private Kaggle dataset, the HF repos (Bloom-Text-0.3, later Bloom-Chat-0.3), any Kaggle/Modal launch or spend, and later adding Bloom 100M to the live chat site.
+**Still needs Weston's go:** merging the PR, Bloom-Chat-0.3, any Modal spend, and adding Bloom 100M to the live chat site.

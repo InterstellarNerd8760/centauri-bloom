@@ -8,12 +8,15 @@ REF = "bloom-100m-pretrain"
 HERE = Path(__file__).resolve().parent
 
 
+_ids = iter(range(10**6))
+
+
 def md(s):
-    return {"cell_type": "markdown", "metadata": {}, "source": s.strip("\n")}
+    return {"cell_type": "markdown", "id": f"cell-{next(_ids)}", "metadata": {}, "source": s.strip("\n")}
 
 
 def code(s):
-    return {"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": s.strip("\n")}
+    return {"cell_type": "code", "id": f"cell-{next(_ids)}", "metadata": {}, "execution_count": None, "outputs": [], "source": s.strip("\n")}
 
 
 GET_CODE = f'''
