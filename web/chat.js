@@ -33,6 +33,8 @@ const BASELINE = {
 // Known families, newest first. Other repos in the org that publish
 // model.safetensors are discovered and added automatically.
 const KNOWN = [
+  { repo: `${ORG}/Bloom-Text-0.3`, name: 'Text 0.3', kind: 'text', size: '98M', approxMB: 188, tag: '100M base, early preview',
+    desc: '100M base, early preview. Half-trained: it continues what you write instead of answering, and is often wrong.' },
   { repo: `${ORG}/Bloom-Chat-0.2`, name: 'Chat 0.2', kind: 'chat', size: '54M', approxMB: 229,
     desc: 'Assistant fine-tune of Bloom Text 0.2. It answers questions, often incorrectly.' },
   { repo: `${ORG}/Bloom-Text-0.2`, name: 'Text 0.2', kind: 'text', size: '54M', approxMB: 229,
@@ -464,7 +466,7 @@ async function discoverFamily(fam) {
   }
   // Latest = main when it has weights, otherwise the newest PR checkpoint.
   return versions.map((v, i) => ({
-    id: `${fam.repo}@${v.rev}`, family: fam.name, name: fam.name, kind: fam.kind, size: fam.size, approxMB: fam.approxMB, updated: v.updated,
+    id: `${fam.repo}@${v.rev}`, family: fam.name, name: fam.name, kind: fam.kind, size: fam.size, approxMB: fam.approxMB, tag: fam.tag, updated: v.updated,
     repo: fam.repo, rev: v.rev, sha: v.sha, latest: i === 0, versionLabel: i === 0 ? 'Latest' : v.label,
     meta: [v.note, v.updated ? shortDate(v.updated) : null].filter(Boolean).join(' · ')
   }));
@@ -536,7 +538,7 @@ function renderModelMenu() {
     (Date.parse(b.updated) || 0) - (Date.parse(a.updated) || 0) ||
     prNum(b) - prNum(a)
   ).forEach(m => {
-    const name = [plainName(m), revisionLabel(m), m.updated ? shortDate(m.updated) : ''].filter(Boolean).join(' · ');
+    const name = [plainName(m), m.tag, revisionLabel(m), m.updated ? shortDate(m.updated) : ''].filter(Boolean).join(' · ');
     addModelOption(box, m, name, '');
   });
   bloom.append(box);
