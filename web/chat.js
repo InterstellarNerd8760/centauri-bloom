@@ -34,7 +34,7 @@ const BASELINE = {
 // model.safetensors are discovered and added automatically.
 const KNOWN = [
   { repo: `${ORG}/Bloom-Text-0.3`, name: 'Text 0.3', kind: 'text', size: '98M', approxMB: 188, tag: '100M base, early preview',
-    desc: '100M base, early preview. Half-trained: it continues what you write instead of answering, and is often wrong.' },
+    desc: 'Early base preview of the 100M model, still training. It continues what you write instead of answering, and is often wrong.' },
   { repo: `${ORG}/Bloom-Chat-0.2`, name: 'Chat 0.2', kind: 'chat', size: '54M', approxMB: 229,
     desc: 'Assistant fine-tune of Bloom Text 0.2. It answers questions, often incorrectly.' },
   { repo: `${ORG}/Bloom-Text-0.2`, name: 'Text 0.2', kind: 'text', size: '54M', approxMB: 229,
@@ -85,6 +85,21 @@ function pickNewestChat(list) {
     (Date.parse(b.updated) || 0) - (Date.parse(a.updated) || 0) ||
     prNum(b) - prNum(a)
   )[0];
+}
+
+// Default model: the latest Text 0.3 checkpoint (main when it has weights, otherwise the newest
+// open PR). If Text 0.3 can't be found, fall back to the newest chat model.
+const DEFAULT_REPO = `${ORG}/Bloom-Text-0.3`;
+function pickDefault(list) {
+  const cands = list.filter(m => m.repo === DEFAULT_REPO);
+  if (cands.length) {
+    return cands.slice().sort((a, b) =>
+      (b.latest === true) - (a.latest === true) ||
+      (Date.parse(b.updated) || 0) - (Date.parse(a.updated) || 0) ||
+      prNum(b) - prNum(a)
+    )[0];
+  }
+  return pickNewestChat(list);
 }
 
 const STARTERS = {
@@ -416,7 +431,7 @@ let apiBackend = null;
 let families = [];         // [{ name, kind, size, desc, versions: [model] }]
 const models = new Map();  // id -> model
 let current = null;        // selected model
-let newest = null;         // newest chat model (default)
+let newest = null;         // default model: latest Text 0.3 checkpoint (falls back to newest chat)
 let loaded = null;         // id of the model installed in the worker
 let ready = false, running = false, loading = false, clearingCache = false, loadToken = 0;
 
@@ -1198,13 +1213,13 @@ async function start() {
   catch { families = [{ name: 'baseline-001', kind: 'text', size: '118.5K', desc: '', versions: [BASELINE] }]; }
   models.clear();
   families.forEach(f => f.versions.forEach(v => models.set(v.id, v)));
-  newest = pickNewestChat([...models.values()]);
+  newest = pickDefault([...models.values()]);
   browserModels.forEach(model => models.set(model.id, model));
   const params = new URLSearchParams(location.search);
   const wanted = params.get('model');
   const pick = (wanted && [...models.values()].find(m => m.id === wanted || m.name.toLowerCase().replace(/\s+/g, '-') === wanted.toLowerCase() || plainName(m).toLowerCase().replace(/\s+/g, '-') === wanted.toLowerCase()))
     || newest || families[0].versions[0] || BASELINE;
-  // Newest chat model is always the default; ?model= picks another (for links).
+  // Latest Text 0.3 is the default (newest chat as fallback); ?model= picks another (for links).
   selectModel(pick.id);
 }
 start();
