@@ -36,7 +36,7 @@ def to_f16(src, dst):
             f.write(c)
 
 
-def export(ckpt_dir, config_path, tokenizer_path, out_dir):
+def export(ckpt_dir, config_path, tokenizer_path, out_dir, eval_json=None):
     from .train import sha256_file
     ckpt_dir, out = Path(ckpt_dir), Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -58,6 +58,16 @@ def export(ckpt_dir, config_path, tokenizer_path, out_dir):
         "sources": [{"name": s.name, "hf": s.repo, "config": s.config, "planned_share": s.share, "license": s.license}
                     for s in SOURCES],
     }
+    if eval_json and Path(eval_json).is_file():
+        ev = json.loads(Path(eval_json).read_text())
+        if ev.get("step") != state["step"]:
+            raise RuntimeError("eval report is for a different step than the checkpoint")
+        metrics["eval"] = {"val_bits_per_byte": {k: v["bits_per_byte"] for k, v in ev["val"].items()},
+                           "locked_arithmetic_plain_exact": ev["arithmetic"]["plain_exact"],
+                           "locked_arithmetic_chat_exact": ev["arithmetic"]["chat_exact"],
+                           "locked_arithmetic_n": ev["arithmetic"]["n"], "locked_eval_sha256": ev.get("locked_eval_sha256")}
+        if Path(eval_json).resolve() != (out / "eval.json").resolve():
+            shutil.copyfile(eval_json, out / "eval.json")
     (out / "metrics.json").write_text(json.dumps(metrics, indent=2))
     return metrics
 
@@ -68,5 +78,7 @@ if __name__ == "__main__":
     p.add_argument("--config", required=True)
     p.add_argument("--tokenizer", required=True)
     p.add_argument("--out", required=True)
+    p.add_argument("--eval-json", default=None)
     a = p.parse_args()
-    print(json.dumps(export(a.checkpoint, a.config, a.tokenizer, a.out), indent=2))
+    m = export(a.checkpoint, a.config, a.tokenizer, a.out, a.eval_json)
+    print(json.dumps({k: v for k, v in m.items() if k != "sources"}, indent=2))

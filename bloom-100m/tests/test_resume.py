@@ -84,3 +84,33 @@ def test_ddp_two_processes_match_single(sample_data, tmp_path):
     assert s1["step"] == s2["step"] == 6 and s1["data"] == s2["data"]
     for k in w1:
         assert torch.allclose(w1[k], w2[k], atol=2e-5, rtol=1e-4), k
+
+
+def test_rng_saved_and_restored(sample_data, tmp_path):
+    """rng.pt holds python/numpy/torch streams; loading puts them back exactly."""
+    import random
+    import numpy as np
+    cfg = tiny_config(tmp_path / "cfg.json")
+    train.main(_args(cfg, sample_data, tmp_path / "r", "--max-steps-this-session", "3"))
+    ck = tmp_path / "r/checkpoints"
+    d = ck / json.loads((ck / "latest.json").read_text())["checkpoint"]
+    st = json.loads((d / "state.json").read_text())
+    assert (d / "rng.pt").is_file() and st["rng_sha256"] and st["rng_ranks"] == 1
+    assert st["lr"] > 0 and st["world"] == 1
+    saved = torch.load(d / "rng.pt", weights_only=False)[0]
+    random.seed(5); np.random.seed(5); torch.manual_seed(5)          # scramble
+    train.set_rng_state(saved)
+    a = (random.random(), float(np.random.rand()), float(torch.rand(1)))
+    train.set_rng_state(saved)
+    assert a == (random.random(), float(np.random.rand()), float(torch.rand(1)))
+
+
+def test_deadline_stops_early(sample_data, tmp_path):
+    import time
+    cfg = tiny_config(tmp_path / "cfg.json")
+    out = tmp_path / "d"
+    train.main(_args(cfg, sample_data, out, "--deadline-unix", str(time.time() + 60)))  # margin 120 s > 60 s
+    _, st = _final(out)
+    assert st["step"] == 0
+    sess = json.loads(next(out.glob("session-*.json")).read_text())
+    assert sess["stop_reason"] == "deadline"

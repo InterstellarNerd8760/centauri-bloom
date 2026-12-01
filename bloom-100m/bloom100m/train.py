@@ -13,6 +13,7 @@ import hashlib
 import json
 import math
 import os
+import random
 import shutil
 import time
 from pathlib import Path
@@ -54,7 +55,9 @@ def parse_args(argv=None):
     p.add_argument("--weight-decay", type=float, default=0.1)
     p.add_argument("--seed", type=int, default=1003)
     p.add_argument("--device", default=None)
-    p.add_argument("--time-budget-s", type=float, default=11 * 3600)
+    p.add_argument("--time-budget-s", type=float, default=11 * 3600, help="training seconds this session")
+    p.add_argument("--deadline-unix", type=float, default=None,
+                   help="wall-clock time (time.time()) by which training must have stopped")
     p.add_argument("--max-steps-this-session", type=int, default=None)
     p.add_argument("--ckpt-every-s", type=float, default=1800)
     p.add_argument("--ckpt-every-steps", type=int, default=1000)
@@ -76,7 +79,34 @@ def _dist():
     return dist.get_rank(), world, int(os.environ.get("LOCAL_RANK", "0"))
 
 
-def save_checkpoint(ckpt_root, model, opt, scaler, state, keep):
+def rng_state():
+    """Every RNG this process owns (python, numpy, torch CPU, current CUDA device)."""
+    st = {"python": random.getstate(), "numpy": np.random.get_state(), "torch": torch.get_rng_state()}
+    if torch.cuda.is_available() and torch.cuda.is_initialized():
+        st["cuda"] = torch.cuda.get_rng_state()
+    return st
+
+
+def set_rng_state(st):
+    random.setstate(st["python"])
+    np.random.set_state(st["numpy"])
+    torch.set_rng_state(st["torch"])
+    if "cuda" in st and torch.cuda.is_available():
+        torch.cuda.set_rng_state(st["cuda"])
+
+
+def gather_rng(world):
+    """List of every rank's RNG state (same on all ranks; only rank 0 writes it)."""
+    mine = rng_state()
+    if world == 1:
+        return [mine]
+    import torch.distributed as dist
+    allst = [None] * world
+    dist.all_gather_object(allst, mine)
+    return allst
+
+
+def save_checkpoint(ckpt_root, model, opt, scaler, state, keep, rng=None):
     from safetensors.torch import save_file
     ckpt_root = Path(ckpt_root)
     ckpt_root.mkdir(parents=True, exist_ok=True)
@@ -89,8 +119,10 @@ def save_checkpoint(ckpt_root, model, opt, scaler, state, keep):
     save_file(weights, str(tmp / "model.safetensors"), metadata={"format": "pt"})
     torch.save({"opt": opt.state_dict(), "scaler": scaler.state_dict(), "step": state["step"]},
                tmp / "optimizer.pt")
+    torch.save(rng if rng is not None else [rng_state()], tmp / "rng.pt")
     state = dict(state, weights_sha256=sha256_file(tmp / "model.safetensors"),
-                 optimizer_sha256=sha256_file(tmp / "optimizer.pt"))
+                 optimizer_sha256=sha256_file(tmp / "optimizer.pt"), rng_sha256=sha256_file(tmp / "rng.pt"),
+                 rng_ranks=len(rng) if rng is not None else 1)
     (tmp / "state.json").write_text(json.dumps(state, indent=2, sort_keys=True))
     final = ckpt_root / name
     if final.exists():
@@ -113,7 +145,7 @@ def find_latest(ckpt_root):
     return d if (d / "state.json").is_file() else None
 
 
-def load_checkpoint(d, model, opt, scaler, device):
+def load_checkpoint(d, model, opt, scaler, device, rank=0, world=1):
     from safetensors.torch import load_file
     state = json.loads((Path(d) / "state.json").read_text())
     if sha256_file(Path(d) / "model.safetensors") != state["weights_sha256"]:
@@ -131,6 +163,14 @@ def load_checkpoint(d, model, opt, scaler, device):
             if torch.is_tensor(v) and k != "step":
                 st[k] = v.to(device)
     scaler.load_state_dict(o["scaler"])
+    rng_file = Path(d) / "rng.pt"
+    if rng_file.is_file():
+        if sha256_file(rng_file) != state.get("rng_sha256"):
+            raise RuntimeError("checkpoint rng hash mismatch")
+        rngs = torch.load(rng_file, map_location="cpu", weights_only=False)
+        # Same world size: each rank gets its own streams back. Otherwise rank 0's (training draws no
+        # random numbers today; this only matters if dropout or sampling is added later).
+        set_rng_state(rngs[rank] if len(rngs) == world else rngs[0])
     return state
 
 
@@ -212,7 +252,7 @@ def main(argv=None):
     if a.resume and resume_dir is None:
         raise SystemExit("--resume given but no checkpoint found there")
     if resume_dir is not None:
-        st = load_checkpoint(resume_dir, model, opt, scaler, device)
+        st = load_checkpoint(resume_dir, model, opt, scaler, device, rank, world)
         old = st["settings"]
         diff = [k for k in FIXED_KEYS if old.get(k) != settings[k]]
         if diff:
@@ -240,7 +280,7 @@ def main(argv=None):
     def make_state(val=None):
         return {"step": step, "tokens_seen": tokens_seen, "skipped_steps": skipped, "settings": settings,
                 "data": loader.state(), "best": best, "params": n_params, "last_val": val,
-                "torch_rng": torch.get_rng_state().tolist()[:16]}
+                "world": world, "lr": lr_at(step, total_steps, a.peak_lr, a.warmup_steps, a.decay_frac, a.final_frac)}
 
     def barrier():
         if world > 1:
@@ -248,10 +288,21 @@ def main(argv=None):
             dist.barrier()
 
     t0 = time.monotonic(); last_ckpt = t0; session_steps = 0; last_log = t0
+    stop_reason = "finished"
+    if a.deadline_unix is not None:
+        say(f"deadline in {(a.deadline_unix - time.time()) / 3600:.2f} h; training budget {a.time_budget_s / 3600:.2f} h")
     model.train()
     while step < total_steps:
-        stop = (time.monotonic() - t0 > a.time_budget_s or
-                (a.max_steps_this_session is not None and session_steps >= a.max_steps_this_session))
+        elapsed = time.monotonic() - t0
+        per_step = elapsed / session_steps if session_steps else 0.0
+        margin = 2 * per_step + 120          # one more step + a checkpoint save must still fit
+        stop, stop_reason = False, "finished"
+        if elapsed + per_step > a.time_budget_s:
+            stop, stop_reason = True, "time budget"
+        elif a.deadline_unix is not None and time.time() + margin > a.deadline_unix:
+            stop, stop_reason = True, "deadline"
+        elif a.max_steps_this_session is not None and session_steps >= a.max_steps_this_session:
+            stop, stop_reason = True, "max steps"
         if world > 1:
             import torch.distributed as dist
             flag = torch.tensor([1.0 if stop else 0.0], device=device)
@@ -302,21 +353,25 @@ def main(argv=None):
             import torch.distributed as dist
             f = torch.tensor([1.0 if want_ckpt else 0.0], device=device); dist.all_reduce(f); want_ckpt = f.item() > 0
         if want_ckpt:
+            rngs = gather_rng(world)
             if is_main:
-                save_checkpoint(ckpt_root, model, opt, scaler, make_state(val), a.keep_checkpoints)
+                save_checkpoint(ckpt_root, model, opt, scaler, make_state(val), a.keep_checkpoints, rngs)
+                say(f"checkpoint step {step:,}")
             barrier(); last_ckpt = time.monotonic()
     final_val = None
+    rngs = gather_rng(world)
     if is_main:
         final_val = evaluate(model, windows, device, use_amp)
         if best is None or final_val["_all"]["bits_per_byte"] < best["bits_per_byte"]:
             best = {"step": step, "bits_per_byte": final_val["_all"]["bits_per_byte"], "loss": final_val["_all"]["loss"]}
-        save_checkpoint(ckpt_root, model, opt, scaler, make_state(final_val), a.keep_checkpoints)
+        save_checkpoint(ckpt_root, model, opt, scaler, make_state(final_val), a.keep_checkpoints, rngs)
         session.update({"ended_step": step, "tokens_seen": tokens_seen, "seconds": time.monotonic() - t0,
                         "tokens_per_second_this_session": (session_steps * tokens_per_step) / max(1e-9, time.monotonic() - t0),
                         "finished": step >= total_steps, "final_val": final_val, "best": best,
-                        "skipped_steps": skipped})
+                        "skipped_steps": skipped, "stop_reason": stop_reason, "world": world,
+                        "lr_at_stop": make_state()["lr"]})
         (out / f"session-{session['started_step']:07d}-{step:07d}.json").write_text(json.dumps(session, indent=2))
-        say(f"session done at step {step:,}; finished={step >= total_steps}")
+        say(f"session done at step {step:,}/{total_steps:,}; stopped by {stop_reason}; finished={step >= total_steps}")
     barrier()
     if world > 1:
         import torch.distributed as dist

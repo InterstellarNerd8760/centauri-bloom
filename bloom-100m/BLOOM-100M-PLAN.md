@@ -100,4 +100,10 @@ Written Nov 30, 2026 by Alcor (Bloom Training); updated 1:35 PM PT after Weston'
 3. `kaggle/bloom-100m-speed-test.ipynb` (GPU T4 x2, internet on, no secrets): 1 GPU vs `torchrun` on 2, plus a GPU resume check. Estimated 20–30 min. After that, start session 1 of pretraining.
 4. HF repo **Centauri-Bloom/Bloom-Text-0.3** (public, like Bloom-Chat-0.2; not created yet because the current token can't create repos in the org) will hold only a model card on main; checkpoints go in as PRs, never touching `model.safetensors` on main. Bloom-Chat-0.3 comes later.
 
+**Results and session 1 (Nov 30, 8:30 PM PT):**
+- Speed test on Kaggle T4 x2: 1 GPU 17,763 tok/s; 2 GPUs (DDP) 32,881 tok/s (1.85x), 6.51 GB peak per GPU, loss sanity OK, resume OK.
+- Shards: 2,000,005,422 train tokens, 53 files, 3.74 GB, in the private dataset `westonrosch/bloom-100m-shards` (v1).
+- `kaggle/bloom-100m-pretrain.ipynb` runs one session: 65,536 tokens/step, 30,518 steps for 2.0B tokens, WSD schedule (1,000 warmup steps, decay from step 25,940). At about 32.9k tok/s, 11 h is about 1.3B tokens (about 19,800 steps). Session 2 needs about 6 h. It checkpoints every 30 min and at the stop (weights, AdamW, scaler, step, data cursors, per-rank RNG), then runs evals and writes export-ready files. Nothing is uploaded.
+- **Resume:** session 2 attaches session 1's notebook output as an input (plus the shards) and sets `SESSION = 2`. The box test showed that 6 + 4 steps across two notebook runs give bit-identical weights to 10 steps in one run.
+
 **Still needs Weston's go:** merging the PR, Bloom-Chat-0.3, any Modal spend, and adding Bloom 100M to the live chat site.
