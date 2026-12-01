@@ -1,0 +1,72 @@
+"""Turn a training checkpoint into the files the HF repo and the browser playground use.
+
+Writes model.safetensors (F32, tied matrix stored under both names like Bloom 0.2),
+model.f16.safetensors (the browser prefers it), config.json, tokenizer.json, metrics.json.
+Nothing is uploaded.
+"""
+import argparse
+import json
+import shutil
+import struct
+from pathlib import Path
+
+import numpy as np
+
+from .sources import SOURCES
+
+
+def to_f16(src, dst):
+    b = open(src, "rb").read()
+    n = struct.unpack("<Q", b[:8])[0]
+    h = json.loads(b[8:8 + n]); base = 8 + n
+    out_h, chunks, off = {}, [], 0
+    for k, v in h.items():
+        if k == "__metadata__":
+            out_h[k] = {**v, "converted_from": "model.safetensors (F32)"}
+            continue
+        s, e = v["data_offsets"]
+        raw = np.frombuffer(b[base + s:base + e], dtype="<f4").astype("<f2").tobytes()
+        out_h[k] = {"dtype": "F16", "shape": v["shape"], "data_offsets": [off, off + len(raw)]}
+        chunks.append(raw); off += len(raw)
+    hb = json.dumps(out_h, separators=(",", ":")).encode()
+    hb += b" " * ((8 - len(hb) % 8) % 8)
+    with open(dst, "wb") as f:
+        f.write(struct.pack("<Q", len(hb))); f.write(hb)
+        for c in chunks:
+            f.write(c)
+
+
+def export(ckpt_dir, config_path, tokenizer_path, out_dir):
+    from .train import sha256_file
+    ckpt_dir, out = Path(ckpt_dir), Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    state = json.loads((ckpt_dir / "state.json").read_text())
+    shutil.copyfile(ckpt_dir / "model.safetensors", out / "model.safetensors")
+    to_f16(out / "model.safetensors", out / "model.f16.safetensors")
+    shutil.copyfile(tokenizer_path, out / "tokenizer.json")
+    cfg = json.loads(Path(config_path).read_text())
+    (out / "config.json").write_text(json.dumps(cfg, indent=2))
+    metrics = {
+        "model": "Bloom-Text-0.3 (Bloom 100M)", "training_track": "pretraining", "init": "random",
+        "step": state["step"], "train_tokens": state["tokens_seen"], "parameters": state["params"],
+        "skipped_steps": state["skipped_steps"], "last_val": state.get("last_val"), "best": state.get("best"),
+        "weights_sha256": sha256_file(out / "model.safetensors"),
+        "config_sha256": state["settings"]["config_sha256"],
+        "tokenizer_sha256": state["settings"]["tokenizer_sha256"],
+        "data_manifest_sha256": state["settings"]["manifest_sha256"],
+        "schedule": {k: state["settings"][k] for k in ("peak_lr", "warmup_steps", "decay_frac", "final_frac", "total_steps")},
+        "sources": [{"name": s.name, "hf": s.repo, "config": s.config, "planned_share": s.share, "license": s.license}
+                    for s in SOURCES],
+    }
+    (out / "metrics.json").write_text(json.dumps(metrics, indent=2))
+    return metrics
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("--checkpoint", required=True)
+    p.add_argument("--config", required=True)
+    p.add_argument("--tokenizer", required=True)
+    p.add_argument("--out", required=True)
+    a = p.parse_args()
+    print(json.dumps(export(a.checkpoint, a.config, a.tokenizer, a.out), indent=2))

@@ -1,0 +1,8 @@
+{
+  "vocab_size": 16384,
+  "context": 1024,
+  "width": 768,
+  "heads": 12,
+  "layers": 12,
+  "notes": "Bloom 100M (planned Bloom-Text-0.3). 98,425,344 unique parameters (tied embedding/head counted once; 111,008,256 if the tied matrix is counted twice the way the 60,049,920 Chat 0.2 figure was). Same block as Bloom 0.2 (pre-LN, GELU, 4x MLP, learned positions, tied head) so web/bloom runs it unchanged. New 16384-vocab digit-split tokenizer: do not load 0.1/0.2 weights or tokenizers into this config."
+}
