@@ -32,6 +32,11 @@ const BASELINE = {
 
 // Known families, newest first. Other repos in the org that publish
 // model.safetensors are discovered and added automatically.
+// Chat 0.3 lives as a PR on the Text 0.3 repo until a dedicated Chat repo exists.
+const CHAT_03_REPO = `${ORG}/Bloom-Text-0.3`;
+const CHAT_03_REV = 'refs/pr/3';
+const CHAT_03_ID = 'chat-0.3';
+
 const KNOWN = [
   { repo: `${ORG}/Bloom-Text-0.3`, name: 'Text 0.3', kind: 'text', size: '98M', approxMB: 188, tag: '100M base, early preview',
     desc: 'Early base preview of the 100M model, still training. It continues what you write instead of answering, and is often wrong.' },
@@ -87,19 +92,28 @@ function pickNewestChat(list) {
   )[0];
 }
 
-// Default model: the latest Text 0.3 checkpoint (main when it has weights, otherwise the newest
-// open PR). If Text 0.3 can't be found, fall back to the newest chat model.
+// Default model: Bloom Chat 0.3. If that checkpoint can't be found, fall back to the
+// newest chat model, then the latest Text 0.3 checkpoint.
 const DEFAULT_REPO = `${ORG}/Bloom-Text-0.3`;
+function pickLatestText03(list) {
+  const cands = list.filter(m => m.repo === DEFAULT_REPO && m.id !== CHAT_03_ID && m.kind !== 'chat');
+  if (!cands.length) return null;
+  return cands.slice().sort((a, b) =>
+    (b.latest === true) - (a.latest === true) ||
+    (Date.parse(b.updated) || 0) - (Date.parse(a.updated) || 0) ||
+    prNum(b) - prNum(a)
+  )[0];
+}
 function pickDefault(list) {
-  const cands = list.filter(m => m.repo === DEFAULT_REPO);
-  if (cands.length) {
-    return cands.slice().sort((a, b) =>
-      (b.latest === true) - (a.latest === true) ||
-      (Date.parse(b.updated) || 0) - (Date.parse(a.updated) || 0) ||
-      prNum(b) - prNum(a)
-    )[0];
+  return list.find(m => m.id === CHAT_03_ID) || pickNewestChat(list) || pickLatestText03(list);
+}
+function includeHistory() {
+  if (!current || !chatty(current.kind)) return false;
+  if (prefs.memoryById && Object.prototype.hasOwnProperty.call(prefs.memoryById, current.id)) {
+    return !!prefs.memoryById[current.id];
   }
-  return pickNewestChat(list);
+  if (current.history) return true;
+  return !!prefs.memory;
 }
 
 const STARTERS = {
@@ -431,7 +445,7 @@ let apiBackend = null;
 let families = [];         // [{ name, kind, size, desc, versions: [model] }]
 const models = new Map();  // id -> model
 let current = null;        // selected model
-let newest = null;         // default model: latest Text 0.3 checkpoint (falls back to newest chat)
+let newest = null;         // default model: Chat 0.3 (falls back to newest chat, then Text 0.3)
 let loaded = null;         // id of the model installed in the worker
 let ready = false, running = false, loading = false, clearingCache = false, loadToken = 0;
 
@@ -476,7 +490,10 @@ async function discoverFamily(fam) {
   for (const item of infos) {
     if (!item || !hasWeightFile(item.info) || !/^[a-f0-9]{40}$/i.test(item.info.sha || '')) continue;
     if (mainInfo && item.info.sha === mainInfo.sha) continue;
-    versions.push({ rev: `refs/pr/${item.pr.num}`, sha: item.info.sha, updated: item.info.lastModified, label: `PR #${item.pr.num}`,
+    const rev = `refs/pr/${item.pr.num}`;
+    // Chat 0.3 is listed as its own model, not as another Text 0.3 checkpoint.
+    if (fam.repo === CHAT_03_REPO && rev === CHAT_03_REV) continue;
+    versions.push({ rev, sha: item.info.sha, updated: item.info.lastModified, label: `PR #${item.pr.num}`,
       note: [item.pr.status === 'merged' ? 'merged' : 'open PR', runName(item.pr.title)].filter(Boolean).join(' · ') });
   }
   // Latest = main when it has weights, otherwise the newest PR checkpoint.
@@ -498,8 +515,25 @@ async function discover() {
   const results = await Promise.all(fams.map(f => discoverFamily(f).catch(() => [])));
   const out = [];
   fams.forEach((f, i) => { if (results[i].length) out.push({ ...f, versions: results[i] }); });
+  const chat03 = await discoverChat03().catch(() => null);
+  if (chat03) out.unshift(chat03);
   out.push({ name: 'baseline-001', kind: 'text', size: '118.5K', desc: 'The original prototype. Kept for comparison; it produces mostly gibberish.', versions: [BASELINE] });
   return out;
+}
+async function discoverChat03() {
+  const info = await revisionInfo(CHAT_03_REPO, CHAT_03_REV);
+  if (!hasWeightFile(info) || !/^[a-f0-9]{40}$/i.test(info.sha || '')) throw Error('Chat 0.3 checkpoint missing');
+  const updated = info.lastModified;
+  return {
+    repo: CHAT_03_REPO, name: 'Chat 0.3', kind: 'chat', size: '98M', approxMB: 188, tag: '100M instruction-tuned',
+    desc: 'Instruction-tuned 100M chat model. It answers questions and then stops, but it is still small and often wrong.',
+    versions: [{
+      id: CHAT_03_ID, family: 'Chat 0.3', name: 'Chat 0.3', kind: 'chat', size: '98M', approxMB: 188,
+      tag: '100M instruction-tuned', history: true, updated, repo: CHAT_03_REPO, rev: CHAT_03_REV, sha: info.sha,
+      latest: true, versionLabel: 'Latest',
+      meta: ['open PR', 'instruction-tuned from session 2', updated ? shortDate(updated) : null].filter(Boolean).join(' · ')
+    }]
+  };
 }
 
 /* ---------- model menu ---------- */
@@ -584,6 +618,7 @@ function renderModelButton() {
     const runtime = current.runtime;
     els.economy.closest('label').hidden = runtime === 'api';
     els.memory.closest('label').hidden = current.kind === 'text';
+    els.memory.checked = includeHistory();
     els.modelName.textContent = runtime ? current.name : current === newest ? `Bloom ${plainName(current)}` : plainName(current);
     els.modelVersion.textContent = runtime === 'api' ? 'OpenRouter' : runtime === 'webllm' ? 'WebGPU' : current === newest ? 'newest' : revisionLabel(current);
   } else {
@@ -894,7 +929,7 @@ els.jump.addEventListener('click', () => { stick = true; els.thread.scrollTo({ t
 function buildPrompt(chat, upto, text) {
   if (!chatty(current.kind)) return text;
   let prompt = `User: ${text}\nAssistant:`;
-  if (prefs.memory) {
+  if (includeHistory()) {
     for (let i = upto - 1; i > 0; i--) {
       const bot = chat.messages[i], user = chat.messages[i - 1];
       if (bot.role !== 'bot' || user.role !== 'user' || bot.kind !== current.kind || !isBloomReply(bot) || bot.noReply || !bot.text) { i--; continue; }
@@ -907,7 +942,7 @@ function buildPrompt(chat, upto, text) {
 }
 function buildChatMessages(chat, botIndex, text) {
   const messages = [{ role: 'user', content: text }];
-  if (!prefs.memory) return messages;
+  if (!includeHistory()) return messages;
 
   const { userIndex } = botGroup(chat, botIndex);
   let remaining = MEMORY_CHARS;
@@ -1141,9 +1176,14 @@ els.openSide.addEventListener('click', openDrawer);
 els.closeSide.addEventListener('click', closeDrawer);
 els.scrim.addEventListener('click', closeDrawer);
 
-els.temp.value = prefs.temp; els.memory.checked = !!prefs.memory; els.economy.checked = !!prefs.economy;
+els.temp.value = prefs.temp; els.memory.checked = includeHistory(); els.economy.checked = !!prefs.economy;
 els.temp.addEventListener('change', () => { prefs.temp = els.temp.value; savePrefs(); });
-els.memory.addEventListener('change', () => { prefs.memory = els.memory.checked; savePrefs(); });
+els.memory.addEventListener('change', () => {
+  prefs.memory = els.memory.checked;
+  if (!prefs.memoryById) prefs.memoryById = {};
+  if (current) prefs.memoryById[current.id] = els.memory.checked;
+  savePrefs();
+});
 els.economy.addEventListener('change', () => { prefs.economy = els.economy.checked; savePrefs(); });
 els.clearCache.addEventListener('click', async () => {
   clearingCache = true;
@@ -1219,7 +1259,7 @@ async function start() {
   const wanted = params.get('model');
   const pick = (wanted && [...models.values()].find(m => m.id === wanted || m.name.toLowerCase().replace(/\s+/g, '-') === wanted.toLowerCase() || plainName(m).toLowerCase().replace(/\s+/g, '-') === wanted.toLowerCase()))
     || newest || families[0].versions[0] || BASELINE;
-  // Latest Text 0.3 is the default (newest chat as fallback); ?model= picks another (for links).
+  // Chat 0.3 is the default (newest chat, then Text 0.3, as fallback); ?model= picks another (for links).
   selectModel(pick.id);
 }
 start();
