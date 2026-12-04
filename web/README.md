@@ -1,9 +1,9 @@
 # Bloom Hub
 
-Bloom Hub runs inference in the browser. The default is Bloom Chat 0.3, the
-instruction-tuned 100M model. Every older Bloom version stays selectable in the
-model picker. If Chat 0.3 is unavailable, the default falls back to the newest
-chat model, then the latest Text 0.3 checkpoint. The picker also offers six WebLLM models
+Bloom Hub runs inference in the browser. The default is the newest Bloom chat
+model (today, Bloom Chat 0.3). Every Bloom version stays selectable in the
+model picker. If no chat model is found, the default falls back to the newest
+Text model. The picker also offers six WebLLM models
 on devices with compatible WebGPU support.
 
 ```sh
