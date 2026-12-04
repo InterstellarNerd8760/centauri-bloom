@@ -92,20 +92,20 @@ function pickNewestChat(list) {
   )[0];
 }
 
-// Default model: Bloom Chat 0.3. If that checkpoint can't be found, fall back to the
-// newest chat model, then the latest Text 0.3 checkpoint.
-const DEFAULT_REPO = `${ORG}/Bloom-Text-0.3`;
-function pickLatestText03(list) {
-  const cands = list.filter(m => m.repo === DEFAULT_REPO && m.id !== CHAT_03_ID && m.kind !== 'chat');
-  if (!cands.length) return null;
-  return cands.slice().sort((a, b) =>
-    (b.latest === true) - (a.latest === true) ||
+// Default model: the newest chat (instruction-tuned) series by version, then
+// update time, then PR number. If no chat model is found, fall back to the
+// newest Text model with the same tie-breakers.
+function pickNewestText(list) {
+  const texts = list.filter(m => m.kind !== 'chat');
+  if (!texts.length) return null;
+  return texts.slice().sort((a, b) =>
+    seriesVersion(b) - seriesVersion(a) ||
     (Date.parse(b.updated) || 0) - (Date.parse(a.updated) || 0) ||
     prNum(b) - prNum(a)
   )[0];
 }
 function pickDefault(list) {
-  return list.find(m => m.id === CHAT_03_ID) || pickNewestChat(list) || pickLatestText03(list);
+  return pickNewestChat(list) || pickNewestText(list);
 }
 function includeHistory() {
   if (!current || !chatty(current.kind)) return false;
@@ -445,7 +445,7 @@ let apiBackend = null;
 let families = [];         // [{ name, kind, size, desc, versions: [model] }]
 const models = new Map();  // id -> model
 let current = null;        // selected model
-let newest = null;         // default model: Chat 0.3 (falls back to newest chat, then Text 0.3)
+let newest = null;         // default model: newest chat (falls back to newest Text)
 let loaded = null;         // id of the model installed in the worker
 let ready = false, running = false, loading = false, clearingCache = false, loadToken = 0;
 
@@ -1259,7 +1259,7 @@ async function start() {
   const wanted = params.get('model');
   const pick = (wanted && [...models.values()].find(m => m.id === wanted || m.name.toLowerCase().replace(/\s+/g, '-') === wanted.toLowerCase() || plainName(m).toLowerCase().replace(/\s+/g, '-') === wanted.toLowerCase()))
     || newest || families[0].versions[0] || BASELINE;
-  // Chat 0.3 is the default (newest chat, then Text 0.3, as fallback); ?model= picks another (for links).
+  // Newest chat is the default (then newest Text); ?model= picks another (for links).
   selectModel(pick.id);
 }
 start();
