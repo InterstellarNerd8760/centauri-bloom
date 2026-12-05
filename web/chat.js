@@ -32,10 +32,18 @@ const BASELINE = {
 
 // Known families, newest first. Other repos in the org that publish
 // model.safetensors are discovered and added automatically.
-// Chat 0.3 lives as a PR on the Text 0.3 repo until a dedicated Chat repo exists.
-const CHAT_03_REPO = `${ORG}/Bloom-Text-0.3`;
-const CHAT_03_REV = 'refs/pr/3';
-const CHAT_03_ID = 'chat-0.3';
+// Chat models live as PRs on the Text 0.3 repo until a dedicated Chat repo exists.
+// Add the next chat checkpoint here: it is listed as its own model, and the
+// highest `version` becomes the default. `version` is the series, e.g. '0.4'.
+const CHAT_MODELS = [
+  { repo: `${ORG}/Bloom-Text-0.3`, rev: 'refs/pr/5', id: 'chat-0.4', name: 'Chat 0.4', version: '0.4',
+    note: 'instruction-tuned from session 3',
+    desc: 'Instruction-tuned 100M chat model, trained on the session 3 base. It answers questions and then stops, but it is still small and often wrong.' },
+  { repo: `${ORG}/Bloom-Text-0.3`, rev: 'refs/pr/3', id: 'chat-0.3', name: 'Chat 0.3', version: '0.3',
+    note: 'instruction-tuned from session 2',
+    desc: 'Instruction-tuned 100M chat model. It answers questions and then stops, but it is still small and often wrong.' }
+];
+const isChatModelRev = (repo, rev) => CHAT_MODELS.some(c => c.repo === repo && c.rev === rev);
 
 const KNOWN = [
   { repo: `${ORG}/Bloom-Text-0.3`, name: 'Text 0.3', kind: 'text', size: '98M', approxMB: 188, tag: '100M base, early preview',
@@ -51,11 +59,11 @@ const KNOWN = [
 const chatty = kind => kind === 'chat';
 
 function seriesVersion(m) {
-  const mm = `${m.repo || ''} ${m.name || ''}`.match(/(\d+)\.(\d+)/);
+  const mm = (m.version || `${m.repo || ''} ${m.name || ''}`).match(/(\d+)\.(\d+)/);
   return mm ? +mm[1] * 1000 + +mm[2] : 0;
 }
 function seriesLabel(m) {
-  const mm = `${m.repo || ''} ${m.name || ''}`.match(/(\d+\.\d+)/);
+  const mm = (m.version || `${m.repo || ''} ${m.name || ''}`).match(/(\d+\.\d+)/);
   return mm ? mm[1] : '';
 }
 function kindWord(m) { return m.kind === 'chat' ? 'Chat' : 'Text'; }
@@ -491,8 +499,8 @@ async function discoverFamily(fam) {
     if (!item || !hasWeightFile(item.info) || !/^[a-f0-9]{40}$/i.test(item.info.sha || '')) continue;
     if (mainInfo && item.info.sha === mainInfo.sha) continue;
     const rev = `refs/pr/${item.pr.num}`;
-    // Chat 0.3 is listed as its own model, not as another Text 0.3 checkpoint.
-    if (fam.repo === CHAT_03_REPO && rev === CHAT_03_REV) continue;
+    // Chat models are listed as their own models, not as Text 0.3 checkpoints.
+    if (isChatModelRev(fam.repo, rev)) continue;
     versions.push({ rev, sha: item.info.sha, updated: item.info.lastModified, label: `PR #${item.pr.num}`,
       note: [item.pr.status === 'merged' ? 'merged' : 'open PR', runName(item.pr.title)].filter(Boolean).join(' · ') });
   }
@@ -515,23 +523,23 @@ async function discover() {
   const results = await Promise.all(fams.map(f => discoverFamily(f).catch(() => [])));
   const out = [];
   fams.forEach((f, i) => { if (results[i].length) out.push({ ...f, versions: results[i] }); });
-  const chat03 = await discoverChat03().catch(() => null);
-  if (chat03) out.unshift(chat03);
+  const chats = (await Promise.all(CHAT_MODELS.map(c => discoverChatModel(c).catch(() => null)))).filter(Boolean);
+  out.unshift(...chats);
   out.push({ name: 'baseline-001', kind: 'text', size: '118.5K', desc: 'The original prototype. Kept for comparison; it produces mostly gibberish.', versions: [BASELINE] });
   return out;
 }
-async function discoverChat03() {
-  const info = await revisionInfo(CHAT_03_REPO, CHAT_03_REV);
-  if (!hasWeightFile(info) || !/^[a-f0-9]{40}$/i.test(info.sha || '')) throw Error('Chat 0.3 checkpoint missing');
+async function discoverChatModel(c) {
+  const info = await revisionInfo(c.repo, c.rev);
+  if (!hasWeightFile(info) || !/^[a-f0-9]{40}$/i.test(info.sha || '')) throw Error(`${c.name} checkpoint missing`);
   const updated = info.lastModified;
   return {
-    repo: CHAT_03_REPO, name: 'Chat 0.3', kind: 'chat', size: '98M', approxMB: 188, tag: '100M instruction-tuned',
-    desc: 'Instruction-tuned 100M chat model. It answers questions and then stops, but it is still small and often wrong.',
+    repo: c.repo, name: c.name, version: c.version, kind: 'chat', size: '98M', approxMB: 188, tag: '100M instruction-tuned',
+    desc: c.desc,
     versions: [{
-      id: CHAT_03_ID, family: 'Chat 0.3', name: 'Chat 0.3', kind: 'chat', size: '98M', approxMB: 188,
-      tag: '100M instruction-tuned', history: true, updated, repo: CHAT_03_REPO, rev: CHAT_03_REV, sha: info.sha,
+      id: c.id, family: c.name, name: c.name, version: c.version, kind: 'chat', size: '98M', approxMB: 188,
+      tag: '100M instruction-tuned', history: true, updated, repo: c.repo, rev: c.rev, sha: info.sha,
       latest: true, versionLabel: 'Latest',
-      meta: ['open PR', 'instruction-tuned from session 2', updated ? shortDate(updated) : null].filter(Boolean).join(' · ')
+      meta: ['open PR', c.note, updated ? shortDate(updated) : null].filter(Boolean).join(' · ')
     }]
   };
 }
