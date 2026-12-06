@@ -36,6 +36,9 @@ const BASELINE = {
 // Add the next chat checkpoint here: it is listed as its own model, and the
 // highest `version` becomes the default. `version` is the series, e.g. '0.4'.
 const CHAT_MODELS = [
+  { repo: `${ORG}/Bloom-Text-0.3`, rev: 'refs/pr/7', id: 'chat-0.5', name: 'Chat 0.5', version: '0.5',
+    note: 'instruction-tuned from session 4',
+    desc: 'Instruction-tuned 100M chat model, trained on the session 4 base. It answers questions and then stops, but it is still small and often wrong.' },
   { repo: `${ORG}/Bloom-Text-0.3`, rev: 'refs/pr/5', id: 'chat-0.4', name: 'Chat 0.4', version: '0.4',
     note: 'instruction-tuned from session 3',
     desc: 'Instruction-tuned 100M chat model, trained on the session 3 base. It answers questions and then stops, but it is still small and often wrong.' },
