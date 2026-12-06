@@ -37,6 +37,9 @@ const BASELINE = {
 // versions. Add the next fine-tune at the TOP of this list: the first entry is the
 // newest and becomes the default. `aliases` keep old ?model= links working.
 const CHAT_MODELS = [
+  { repo: `${ORG}/Bloom-Text-0.3`, rev: 'refs/pr/9', id: 'chat-0.3-pr9', name: 'Chat 0.3', version: '0.3',
+    note: 'instruction-tuned from session 5',
+    desc: 'Instruction-tuned 100M chat model, trained on the session 5 base. It answers questions and then stops, but it is still small and often wrong.' },
   { repo: `${ORG}/Bloom-Text-0.3`, rev: 'refs/pr/7', id: 'chat-0.3-pr7', name: 'Chat 0.3', version: '0.3',
     aliases: ['chat-0.5'],
     note: 'instruction-tuned from session 4',
