@@ -33,19 +33,23 @@ const BASELINE = {
 // Known families, newest first. Other repos in the org that publish
 // model.safetensors are discovered and added automatically.
 // Chat models live as PRs on the Text 0.3 repo until a dedicated Chat repo exists.
-// Add the next chat checkpoint here: it is listed as its own model, and the
-// highest `version` becomes the default. `version` is the series, e.g. '0.4'.
+// Every chat fine-tune is a Chat 0.3 version, labelled by its PR like the Text 0.3
+// versions. Add the next fine-tune at the TOP of this list: the first entry is the
+// newest and becomes the default. `aliases` keep old ?model= links working.
 const CHAT_MODELS = [
-  { repo: `${ORG}/Bloom-Text-0.3`, rev: 'refs/pr/7', id: 'chat-0.5', name: 'Chat 0.5', version: '0.5',
+  { repo: `${ORG}/Bloom-Text-0.3`, rev: 'refs/pr/7', id: 'chat-0.3-pr7', name: 'Chat 0.3', version: '0.3',
+    aliases: ['chat-0.5'],
     note: 'instruction-tuned from session 4',
     desc: 'Instruction-tuned 100M chat model, trained on the session 4 base. It answers questions and then stops, but it is still small and often wrong.' },
-  { repo: `${ORG}/Bloom-Text-0.3`, rev: 'refs/pr/5', id: 'chat-0.4', name: 'Chat 0.4', version: '0.4',
+  { repo: `${ORG}/Bloom-Text-0.3`, rev: 'refs/pr/5', id: 'chat-0.3-pr5', name: 'Chat 0.3', version: '0.3',
+    aliases: ['chat-0.4'],
     note: 'instruction-tuned from session 3',
     desc: 'Instruction-tuned 100M chat model, trained on the session 3 base. It answers questions and then stops, but it is still small and often wrong.' },
   { repo: `${ORG}/Bloom-Text-0.3`, rev: 'refs/pr/3', id: 'chat-0.3', name: 'Chat 0.3', version: '0.3',
     note: 'instruction-tuned from session 2',
     desc: 'Instruction-tuned 100M chat model. It answers questions and then stops, but it is still small and often wrong.' }
 ];
+const chatOrder = m => { const i = CHAT_MODELS.findIndex(c => c.repo === m.repo && c.rev === m.rev); return i < 0 ? 1e9 : i; };
 const isChatModelRev = (repo, rev) => CHAT_MODELS.some(c => c.repo === repo && c.rev === rev);
 
 const KNOWN = [
@@ -92,19 +96,21 @@ function prNum(m) {
   const r = m.rev || '';
   return r.startsWith('refs/pr/') ? (+r.slice(8) || 0) : (r === 'main' ? -1 : 0);
 }
-// Newest chat checkpoint: higher series (0.3 > 0.2), then most recently updated, then higher PR.
+// Newest chat checkpoint: higher series (0.3 > 0.2), then position in CHAT_MODELS
+// (first = newest), then most recently updated, then higher PR.
 function pickNewestChat(list) {
   const chats = list.filter(m => m.kind === 'chat');
   if (!chats.length) return null;
   return chats.slice().sort((a, b) =>
     seriesVersion(b) - seriesVersion(a) ||
+    chatOrder(a) - chatOrder(b) ||
     (Date.parse(b.updated) || 0) - (Date.parse(a.updated) || 0) ||
     prNum(b) - prNum(a)
   )[0];
 }
 
 // Default model: the newest chat (instruction-tuned) series by version, then
-// update time, then PR number. If no chat model is found, fall back to the
+// CHAT_MODELS order, then update time, then PR number. If no chat model is found, fall back to the
 // newest Text model with the same tie-breakers.
 function pickNewestText(list) {
   const texts = list.filter(m => m.kind !== 'chat');
@@ -595,6 +601,7 @@ function renderModelMenu() {
   others.slice().sort((a, b) =>
     (b.kind === 'chat') - (a.kind === 'chat') ||
     seriesVersion(b) - seriesVersion(a) ||
+    chatOrder(a) - chatOrder(b) ||
     (Date.parse(b.updated) || 0) - (Date.parse(a.updated) || 0) ||
     prNum(b) - prNum(a)
   ).forEach(m => {
@@ -1268,7 +1275,9 @@ async function start() {
   browserModels.forEach(model => models.set(model.id, model));
   const params = new URLSearchParams(location.search);
   const wanted = params.get('model');
-  const pick = (wanted && [...models.values()].find(m => m.id === wanted || m.name.toLowerCase().replace(/\s+/g, '-') === wanted.toLowerCase() || plainName(m).toLowerCase().replace(/\s+/g, '-') === wanted.toLowerCase()))
+  const aliasId = wanted && (CHAT_MODELS.find(c => c.id === wanted || (c.aliases || []).includes(wanted)) || {}).id;
+  const pick = (aliasId && models.get(aliasId))
+    || (wanted && [...models.values()].find(m => m.id === wanted || m.name.toLowerCase().replace(/\s+/g, '-') === wanted.toLowerCase() || plainName(m).toLowerCase().replace(/\s+/g, '-') === wanted.toLowerCase()))
     || newest || families[0].versions[0] || BASELINE;
   // Newest chat is the default (then newest Text); ?model= picks another (for links).
   selectModel(pick.id);
