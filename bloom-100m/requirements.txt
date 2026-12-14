@@ -1,0 +1,8 @@
+torch>=2.3
+numpy
+tokenizers>=0.19
+safetensors
+pyarrow
+huggingface_hub
+datasets   # only for streaming from HF on Kaggle (build_data); not needed for the box tests
+pytest
