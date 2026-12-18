@@ -12,13 +12,13 @@ Original project code and documentation are licensed under [Apache License 2.0](
 
 ## Status
 
-Founding phase. No verified official model release or live distributed network exists yet. The first goal is a reproducible two-worker experiment, not a production chatbot. Community image and browser-based text training experiments are underway; their compatibility and reproducibility remain unverified.
+The project has trained from-scratch checkpoints up to 98.4M parameters (Bloom Text 0.3) with instruction-tuned chat variants, and training is currently paused due to compute constraints. Source code, experimental checkpoints and contributor resources remain available; there is no live distributed training network. Evaluation, documentation and reproducibility are the current focus. For the current chat interface see [Bloom Hub](https://chat.westonrosch.com/).
 
 ## Train Bloom
 
 [**Open the unified trainer in Google Colab**](https://colab.research.google.com/github/InterstellarNerd8760/centauri-bloom/blob/main/notebooks/bloom-trainer.ipynb) · [Upload recovery](https://colab.research.google.com/github/InterstellarNerd8760/centauri-bloom/blob/main/notebooks/bloom-upload-recovery.ipynb)
 
-The same notebook runs on Colab, Kaggle, or a local checkout (CUDA, then MPS, then CPU). Select a model size, dataset, and step budget (current defaults: 50M, Instruct mix (Jaron + open), 3,000 steps), confirm data permission, authorize a Hugging Face token, train, and review the automatically submitted PR. 14M runs continue from the latest merged [Bloom-Text-0.1 checkpoint](https://huggingface.co/Centauri-Bloom/Bloom-Text-0.1). 50M pretraining starts from `configs/bloom-0.2-50m.json` and opens a PR against `Centauri-Bloom/Bloom-Text-0.2` without modifying the 14M model. 50M instruction fine-tuning starts from that pretrained checkpoint, an unmerged Hugging Face revision such as `refs/pr/1`, or a completed local/Kaggle/Drive run, and opens a PR against `Centauri-Bloom/Bloom-Chat-0.2`. The selected dataset determines whether the run performs pretraining or instruction tuning. Raw contributor data stays private. For recovery, environment setup, and dataset details see the [unified training guide](docs/unified-training.md).
+The same notebook runs on Colab, Kaggle, or a local checkout (CUDA, then MPS, then CPU). Select a model size, dataset and step budget, confirm data permission, authorize a Hugging Face token, train, and review the automatically submitted PR. Regular training is paused; coordinate a bounded experiment and pin the intended parent checkpoint before running or uploading candidates. Runs continue from the latest merged [Bloom-Text-0.1 checkpoint](https://huggingface.co/Centauri-Bloom/Bloom-Text-0.1) and later generations such as Bloom Text 0.3. The selected dataset determines whether the run performs pretraining or instruction tuning. Raw contributor data stays private. For recovery, environment setup, and dataset details see the [unified training guide](docs/unified-training.md).
 
 ## Project resources
 
