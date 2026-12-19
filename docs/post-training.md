@@ -1,10 +1,10 @@
-# Post-training Bloom Text 0.2: SFT, then response-level RL
+# Post-training Bloom Text 0.3: SFT, then response-level RL
 
 Status: code and notebooks only. Nothing here has been run on a GPU yet, no weights are produced by this change, and nothing is uploaded until a person runs a notebook and merges the resulting Hugging Face PR.
 
-Order of work once pretraining session 6 has landed as `Bloom-Text-0.2` PR #7 (about 1.15B token exposures):
+Order of work once pretraining session 7 has landed as `Bloom-Text-0.3` PR #8 (about 3.08B token exposures):
 
-1. [`notebooks/bloom-post-sft.ipynb`](../notebooks/bloom-post-sft.ipynb): supervised fine-tune from the newest pretrain PR on the Instruct mix v2. Opens a new PR on `Bloom-Chat-0.2`.
+1. [`notebooks/bloom-post-sft.ipynb`](../notebooks/bloom-post-sft.ipynb): supervised fine-tune from the newest pretrain PR on the Instruct mix v2. Opens a new PR on `Bloom-Chat-0.3`.
 2. Review and merge that PR (or point the next step at the PR directly).
 3. [`notebooks/bloom-post-rl.ipynb`](../notebooks/bloom-post-rl.ipynb): response-level RL (GRPO or best-of-n) from the SFT candidate. Opens another new PR only if it beats its parent on held-out checks.
 
@@ -14,13 +14,13 @@ Fine-tuning first, RL second: RL needs a model that already knows the `User: ...
 
 | Choice | Value | Why |
 |---|---|---|
-| Parent | newest open PR on `Bloom-Text-0.2` by cumulative tokens (falls back to `main`), pinned to its commit SHA | Session 6 lands as PR #7. A moving `refs/pr/N` can change under a run; the SHA cannot. |
-| Start guard | refuses a parent under 1.1B cumulative tokens (`MIN_PARENT_TOKENS`) | Stops a run from silently starting on PR #6 (983M) before PR #7 exists. Set it to 0 on purpose to override. |
+| Parent | newest open PR on `Bloom-Text-0.3` by cumulative tokens (falls back to `main`), pinned to its commit SHA | Session 7 lands as PR #8. A moving `refs/pr/N` can change under a run; the SHA cannot. |
+| Start guard | refuses a parent under 2.5B cumulative tokens (`MIN_PARENT_TOKENS`) | Stops a run from silently starting on an older session before PR #8 exists. Set it to 0 on purpose to override. |
 | Data | `Instruct mix v2 (Jaron v2 + open)` | See below. |
-| Optimiser | the existing instruct recipe: AdamW, peak LR 5e-5, cosine to 10%, batch 8 x 4 accumulation, loss on assistant tokens only | Unchanged from the Chat-0.2 SFT that already ran. |
+| Optimiser | the existing instruct recipe: AdamW, peak LR 5e-5, cosine to 10%, batch 8 x 4 accumulation, loss on assistant tokens only | Unchanged from the Chat-0.3 SFT that already ran. |
 | Steps | 3,000 (about two passes over 48,000 examples) | The earlier SFT used the same step count. |
 | Eval | validation loss on identical windows for parent and candidate, per-source validation loss, and the locked eval (210 prompts) for both | The earlier SFT run never scored the locked eval, so parent and candidate were not comparable on task accuracy. |
-| Upload | `submit_candidate`: a new PR against `Bloom-Chat-0.2`, pinned to the `main` commit seen at training time | Existing mechanism, unchanged. |
+| Upload | `submit_candidate`: a new PR against `Bloom-Chat-0.3`, pinned to the `main` commit seen at training time | Existing mechanism, unchanged. |
 
 ### Instruct mix v2
 
@@ -47,13 +47,13 @@ These counts were measured locally by running `prepare_instruct_mix` on the real
 - The candidate PR carries only: `model.safetensors`, `config.json`, `tokenizer.json`, `metrics.json`, `data-provenance.json` (counts, hashes and file names), `evaluation.json` (fixed prompts, no Jaron rows) and `bloom-f32.gguf`. `assert_upload_clean` fails closed on anything else, and the notebook refuses to upload if the provenance file contains `prompt` or `response` fields.
 - The run folder holds `processed-corpus.npz`, which is the tokenized (so decodable) training windows. The last cell deletes it, plus resume state, after the upload. The notebook also refuses to start until you tick that the notebook is **Private**; Kaggle saves everything in `/kaggle/working` with the notebook version.
 - The RL stage never reads Jaron at all.
-- The model weights are themselves trained on Jaron's data. That was already true of Chat-0.2. Whether publishing weights trained on it is acceptable is a decision for Weston and Jaron, not for this code.
+- The model weights are themselves trained on Jaron's data. That was already true of Chat-0.3. Whether publishing weights trained on it is acceptable is a decision for Weston and Jaron, not for this code.
 
 ## Step 2. Response-level RL
 
 ### Why not extend the existing RFT pilot
 
-The existing rejection-sampling code scores one thing (an exact arithmetic answer plus format and repetition) over arithmetic and GSM8K prompts only. The full run on Chat-0.2 kept 254 of 4,000 prompts (6.4%), trained on 339 examples, and finished with validation loss 14.15 and arithmetic exact 3.5% (parent 2.0%). The method was not the problem so much as the reward and data: too few kept answers, and nothing that rewards stopping, being concise or not looping. The new stage uses a broader reward over many kinds of checkable task and a faster sampler so more prompts can be tried.
+The existing rejection-sampling code scores one thing (an exact arithmetic answer plus format and repetition) over arithmetic and GSM8K prompts only. The full run on Chat-0.3 kept 254 of 4,000 prompts (6.4%), trained on 339 examples, and finished with validation loss 14.15 and arithmetic exact 3.5% (parent 2.0%). The method was not the problem so much as the reward and data: too few kept answers, and nothing that rewards stopping, being concise or not looping. The new stage uses a broader reward over many kinds of checkable task and a faster sampler so more prompts can be tried.
 
 ### Method
 
@@ -68,7 +68,7 @@ Both algorithms share one loop (`bloom/grpo.py`):
 
 **Best-of-n** (the conservative alternative). Same rollouts and rewards, but only the single best answer per prompt is kept, and only if it clears a bar (0.9 for checkable tasks, 0.3 for open ones) and beats the group mean. The update is plain supervised fine-tuning on the kept answers. It cannot push probability away from bad answers, so it is slower, but it is more stable.
 
-Why GRPO-style rather than PPO or a reward model: no extra networks, one hyperparameter that matters (beta), and the rewards are rules, so there is nothing to over-optimise except the rules. DPO is not used here because it needs preference pairs from a larger model to be useful, which fits poorly at 55M parameters (`rl-plan.md`).
+Why GRPO-style rather than PPO or a reward model: no extra networks, one hyperparameter that matters (beta), and the rewards are rules, so there is nothing to over-optimise except the rules. DPO is not used here because it needs preference pairs from a larger model to be useful, which fits poorly at 98M parameters (`rl-plan.md`).
 
 ### Rewards
 

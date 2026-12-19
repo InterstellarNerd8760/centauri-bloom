@@ -6,8 +6,8 @@ from pathlib import Path
 
 from bloom.notebook_workflow import parent_total
 
-TEXT_REPO = "Centauri-Bloom/Bloom-Text-0.2"
-CHAT_REPO = "Centauri-Bloom/Bloom-Chat-0.2"
+TEXT_REPO = "Centauri-Bloom/Bloom-Text-0.3"
+CHAT_REPO = "Centauri-Bloom/Bloom-Chat-0.3"
 # The only files a candidate PR may carry. Raw or tokenized training data must never be among them.
 UPLOADABLE = frozenset({"model.safetensors", "config.json", "tokenizer.json", "metrics.json",
                         "data-provenance.json", "evaluation.json", "bloom-f32.gguf"})
@@ -53,7 +53,7 @@ def candidate_revisions(api, repo, token=None):
 
 
 def pretrain_tokens(metrics):
-    """Cumulative non-padding training tokens reported by a Text-0.2 pretraining checkpoint, or None."""
+    """Cumulative non-padding training tokens reported by a Text-0.3 pretraining checkpoint, or None."""
     return parent_total(metrics)
 
 

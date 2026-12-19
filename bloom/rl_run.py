@@ -25,7 +25,7 @@ def run_rl(api, repo_dir, out_dir, settings=None, parent_run_dir=None, parent_hf
     from tokenizers import Tokenizer
     from bloom.checkpoint import config_hash, load_weights, save_weights
     from bloom.model import Bloom
-    from bloom.trainer import CHAT_REPOS, PARAM_COUNT_50M, load_hub_parent, load_local_parent
+    from bloom.trainer import CHAT_REPOS, PARAM_COUNT_98M, load_hub_parent, load_local_parent
 
     settings = settings or RLSettings()
     cfg_rw = reward_cfg or RewardConfig()
@@ -34,7 +34,7 @@ def run_rl(api, repo_dir, out_dir, settings=None, parent_run_dir=None, parent_hf
     device = device or pick_device()
     if device == "cpu" and settings.steps > 5:
         log("Warning: RL on CPU is very slow; use a GPU for real runs.")
-    target_repo_id = CHAT_REPOS["50M"]
+    target_repo_id = CHAT_REPOS["98M"]
     out = Path(out_dir)
     if (out / "metrics.json").exists():
         raise RuntimeError("This run already completed. Use the notebook's upload cell, or choose a new folder.")
@@ -53,7 +53,7 @@ def run_rl(api, repo_dir, out_dir, settings=None, parent_run_dir=None, parent_hf
             rev, found = newest_chat(api, repo, token=api.token)
             log("Newest SFT candidate:", json.dumps(found))
         parent, cfg, pm, weight_path, revision = load_hub_parent(api, repo, token=api.token, revision=rev)
-    if not is_chat_parent(pm, "50M"):
+    if not is_chat_parent(pm, "98M"):
         raise ValueError("RL must start from a Bloom-Chat checkpoint (after SFT), not a text/pretrain checkpoint.")
     tok = Tokenizer.from_file(str(parent / "tokenizer.json"))
     eot = tok.token_to_id("<|endoftext|>")
@@ -63,8 +63,8 @@ def run_rl(api, repo_dir, out_dir, settings=None, parent_run_dir=None, parent_hf
     model.load_state_dict(load_weights(weight_path, pm["weights_sha256"], model.state_dict()), strict=True)
     model.to(device)
     params = sum(p.numel() for p in model.parameters())
-    if params != PARAM_COUNT_50M:
-        raise RuntimeError("Expected %d parameters, got %d." % (PARAM_COUNT_50M, params))
+    if params != PARAM_COUNT_98M:
+        raise RuntimeError("Expected %d parameters, got %d." % (PARAM_COUNT_98M, params))
     try:
         target_revision = api.model_info(target_repo_id).sha
     except Exception as exc:
@@ -136,7 +136,7 @@ def run_rl(api, repo_dir, out_dir, settings=None, parent_run_dir=None, parent_hf
         "cumulative_train_tokens": pm.get("cumulative_train_tokens"),
         "parameters": params, "config_sha256": config_hash(cfg), "training_track": "response-level-rl",
         "dataset": "generated verifiable tasks + format/repetition/length rewards", "device": device,
-        "model_size": "50M", "target_repo": target_repo_id, "target_revision": target_revision,
+        "model_size": "98M", "target_repo": target_repo_id, "target_revision": target_revision,
         "locked_eval_sha256": locked["sha256"], "parent_locked_eval": parent_eval["locked"],
         "candidate_locked_eval": best["eval"]["locked"], "parent_composite": parent_eval["composite"],
         "candidate_composite": best["eval"]["composite"], "composite_gain": gain,

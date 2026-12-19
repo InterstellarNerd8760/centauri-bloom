@@ -36,10 +36,10 @@ def test_sft_notebook_defaults_and_private_data_handling():
     code = cells(NOTEBOOKS[0])
     values = settings(code[0])
     assert values["STEPS"] == 3000 and values["PARENT_HF_REVISION"] == "auto"
-    assert values["MIN_PARENT_TOKENS"] == 1_100_000_000
+    assert values["MIN_PARENT_TOKENS"] == 2_500_000_000
     assert values["CONFIRM_PRIVATE_NOTEBOOK"] is False  # must be ticked on purpose
     assert values["DATASET"] == "Instruct mix v2 (Jaron v2 + open)"
-    assert values["TEXT_REPO"] == "Centauri-Bloom/Bloom-Text-0.2" and values["CHAT_REPO"] == "Centauri-Bloom/Bloom-Chat-0.2"
+    assert values["TEXT_REPO"] == "Centauri-Bloom/Bloom-Text-0.3" and values["CHAT_REPO"] == "Centauri-Bloom/Bloom-Chat-0.3"
     joined = "\n".join(code)
     assert "newest_pretrain(" in joined and "scrub_private_artifacts(" in joined
     assert "locked_eval=bool(RUN_LOCKED_EVAL)" in joined

@@ -31,6 +31,7 @@ STAGES = ("sft", "pretrain-continue", "rft", "rft-baseline")
 CHAT_PARENT_REPOS = {
     "14M": "Centauri-Bloom/Bloom-Chat-0.1",
     "50M": "Centauri-Bloom/Bloom-Chat-0.2",
+    "98M": "Centauri-Bloom/Bloom-Chat-0.3",
 }
 DEFAULT_CHAT_REVISION = "refs/pr/1"
 
