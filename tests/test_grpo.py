@@ -145,9 +145,10 @@ def test_early_stop_on_kl(tmp_path):
 
 
 def _patch_parent(monkeypatch, parent, pm, cfg):
-    """The real loader pins the 50M shape; swap in one that checks hashes only, for the tiny test model."""
+    """The real loader pins the 50M/98M shape; swap in one that checks hashes only, for the tiny test model."""
     from bloom import trainer
     monkeypatch.setattr(trainer, "PARAM_COUNT_50M", pm["parameters"])
+    monkeypatch.setattr(trainer, "PARAM_COUNT_98M", pm["parameters"])
     monkeypatch.setattr(trainer, "load_local_parent",
                         lambda *a, **k: (parent, cfg, json.loads((parent / "metrics.json").read_text()),
                                          parent / "step-000010.safetensors", "local:parent"))
