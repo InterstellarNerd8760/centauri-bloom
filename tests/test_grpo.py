@@ -145,9 +145,10 @@ def test_early_stop_on_kl(tmp_path):
 
 
 def _patch_parent(monkeypatch, parent, pm, cfg):
-    """The real loader pins the 50M shape; swap in one that checks hashes only, for the tiny test model."""
+    """The real loader pins the 50M/98M shape; swap in one that checks hashes only, for the tiny test model."""
     from bloom import trainer
     monkeypatch.setattr(trainer, "PARAM_COUNT_50M", pm["parameters"])
+    monkeypatch.setattr(trainer, "PARAM_COUNT_98M", pm["parameters"])
     monkeypatch.setattr(trainer, "load_local_parent",
                         lambda *a, **k: (parent, cfg, json.loads((parent / "metrics.json").read_text()),
                                          parent / "step-000010.safetensors", "local:parent"))
@@ -161,7 +162,7 @@ def _write_parent(tmp_path, tok, model):
     (parent / "config.json").write_text(json.dumps(cfg.__dict__, sort_keys=True))
     tok.save(str(parent / "tokenizer.json"))
     metrics = {"additional_steps": 10, "step": 10, "weights_sha256": digest, "config_sha256": config_hash(cfg),
-               "target_repo": "Centauri-Bloom/Bloom-Chat-0.2", "dataset": "Instruct mix v2 (Jaron v2 + open)",
+               "target_repo": "Centauri-Bloom/Bloom-Chat-0.3", "dataset": "Instruct mix v2 (Jaron v2 + open)",
                "stage": "sft", "parameters": sum(p.numel() for p in model.parameters())}
     (parent / "metrics.json").write_text(json.dumps(metrics))
     return parent, metrics
@@ -195,7 +196,7 @@ def test_run_rl_writes_a_candidate_in_the_upload_layout(tmp_path, monkeypatch):
     assert not (out / "best.safetensors").exists()
     for name, key in (("data-provenance.json", "data_provenance_sha256"), ("evaluation.json", "evaluation_sha256")):
         assert sha256(out / name) == metrics[key]
-    assert metrics["target_revision"] == "a" * 40 and metrics["target_repo"] == "Centauri-Bloom/Bloom-Chat-0.2"
+    assert metrics["target_revision"] == "a" * 40 and metrics["target_repo"] == "Centauri-Bloom/Bloom-Chat-0.3"
     prov = json.loads((out / "data-provenance.json").read_text())
     assert prov["private_data"] == "none"
     from bloom.posttrain import provenance_is_private_safe
@@ -224,7 +225,7 @@ def test_run_rl_refuses_text_parent_and_nonempty_out(tmp_path, monkeypatch):
     model = tiny_model(tok)
     parent, pm = _write_parent(tmp_path, tok, model)
     _patch_parent(monkeypatch, parent, pm, model.config)
-    pm["target_repo"], pm["dataset"] = "Centauri-Bloom/Bloom-Text-0.2", "FineWeb-Edu"
+    pm["target_repo"], pm["dataset"] = "Centauri-Bloom/Bloom-Text-0.3", "FineWeb-Edu"
     (parent / "metrics.json").write_text(json.dumps(pm))
     with pytest.raises(ValueError, match="Chat"):
         rl_run.run_rl(FakeApi(), ".", tmp_path / "o1", RLSettings(steps=1), parent_run_dir=parent, device="cpu", log=lambda *a: None)

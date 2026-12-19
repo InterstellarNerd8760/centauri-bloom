@@ -1,6 +1,6 @@
 torch>=2.3
 numpy
-tokenizers>=0.19
+tokenizers>=0.19,<1
 safetensors
 pyarrow
 huggingface_hub
