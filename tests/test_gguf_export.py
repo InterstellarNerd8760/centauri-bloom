@@ -28,8 +28,8 @@ def make_checkpoint(tmp_path):
 
 
 def write_100m_config(path, cfg):
-    """Config file as bloom-100m's exporter writes it: extra `notes` key, indent=2, no trailing newline."""
-    path.write_text(json.dumps({**cfg.__dict__, "notes": "free text"}, indent=2))
+    """Config file as bloom-100m's exporter writes it: extra non-architecture keys, indent=2, no trailing newline."""
+    path.write_text(json.dumps({**cfg.__dict__, "notes": "free text", "extra_key": [1, 2]}, indent=2))
     return path
 
 
@@ -107,38 +107,48 @@ def test_gguf_name_comes_from_checkpoint_metrics(tmp_path):
 class FakeApi:
     token = "tok"
 
-    def __init__(self, shas):
+    def __init__(self, shas, moved_to=None):
         self.shas = shas
+        self.moved_to = moved_to  # sha every model_info call after the first returns
         self.model_info_revisions = []
         self.commit = None
 
+    def whoami(self):
+        return {}
+
     def model_info(self, repo, revision=None):
         self.model_info_revisions.append(revision)
+        if self.moved_to and len(self.model_info_revisions) > 1:
+            return SimpleNamespace(sha=self.moved_to)
         return SimpleNamespace(sha=self.shas[revision or "main"])
 
     def create_commit(self, **kwargs):
         self.commit = kwargs
-        return SimpleNamespace(pr_url="https://example.invalid/pr")
+        return SimpleNamespace(pr_url="https://example.invalid/pr" if kwargs["create_pr"] else None,
+                               commit_url="https://example.invalid/commit")
+
+
+def fake_hub(monkeypatch, source, seen):
+    def fake_snapshot(repo, revision=None, token=None, allow_patterns=None):
+        seen["snapshot"] = (repo, revision)
+        return str(source)
+    monkeypatch.setattr("huggingface_hub.snapshot_download", fake_snapshot)
 
 
 @pytest.mark.parametrize("revision, sha, create_pr", [("main", "a" * 40, True),
                                                       ("refs/pr/8", "b" * 40, False)])
-def test_submit_current_uses_requested_revision(monkeypatch, tmp_path, revision, sha, create_pr):
+def test_submit_current_uses_requested_revision(monkeypatch, capsys, tmp_path, revision, sha, create_pr):
     from bloom import gguf_export
     source = tmp_path / "source"
     source.mkdir()
     (source / "metrics.json").write_text("{}")
     seen = {}
 
-    def fake_snapshot(repo, revision=None, token=None, allow_patterns=None):
-        seen["snapshot"] = (repo, revision)
-        return str(source)
-
     def fake_export(weights, config, tokenizer, output, metrics):
         output.write_bytes(b"GGUF")
         return output
 
-    monkeypatch.setattr("huggingface_hub.snapshot_download", fake_snapshot)
+    fake_hub(monkeypatch, source, seen)
     monkeypatch.setattr(gguf_export, "export_gguf", fake_export)
     api = FakeApi({"main": "a" * 40, "refs/pr/8": "b" * 40})
     kwargs = {} if revision == "main" else {"revision": revision}
@@ -149,6 +159,42 @@ def test_submit_current_uses_requested_revision(monkeypatch, tmp_path, revision,
     assert seen["snapshot"] == ("owner/model", sha)
     assert {r or "main" for r in api.model_info_revisions} == {revision}
     assert api.commit["parent_commit"] == sha
+    assert api.commit["revision"] == revision
+    assert api.commit["create_pr"] is create_pr
+    assert "None" not in capsys.readouterr().out
+
+
+def test_submit_current_refuses_when_revision_moves(monkeypatch, tmp_path):
+    from bloom import gguf_export
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "metrics.json").write_text("{}")
+    fake_hub(monkeypatch, source, {})
+    monkeypatch.setattr(gguf_export, "export_gguf", lambda *a: tmp_path / "x.gguf")
+    api = FakeApi({"refs/pr/8": "b" * 40}, moved_to="c" * 40)
+    with pytest.raises(RuntimeError, match="changed"):
+        gguf_export.submit_current(api, "owner/model", tmp_path / "out", revision="refs/pr/8")
+    assert api.commit is None
+
+
+@pytest.mark.parametrize("extra, revision, sha, create_pr", [([], "main", "a" * 40, True),
+                                                             (["--revision", "refs/pr/8"], "refs/pr/8", "b" * 40, False)])
+def test_cli_passes_revision_through(monkeypatch, tmp_path, extra, revision, sha, create_pr):
+    import runpy
+    cfg, tok, state, weights, digest = make_checkpoint(tmp_path)
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "config.json").write_text(json.dumps(cfg.__dict__))
+    (source / "metrics.json").write_text(json.dumps({"config_sha256": config_hash(cfg), "weights_sha256": digest}))
+    (source / "model.safetensors").write_bytes(weights.read_bytes())
+    (source / "tokenizer.json").write_bytes(tok.read_bytes())
+    seen = {}
+    fake_hub(monkeypatch, source, seen)
+    api = FakeApi({"main": "a" * 40, "refs/pr/8": "b" * 40})
+    monkeypatch.setattr("huggingface_hub.HfApi", lambda: api)
+    monkeypatch.setattr("sys.argv", ["gguf_export", "--current", "--output", str(tmp_path / "out"), *extra])
+    runpy.run_module("bloom.gguf_export", run_name="__main__")
+    assert seen["snapshot"][1] == sha
     assert api.commit["revision"] == revision
     assert api.commit["create_pr"] is create_pr
 
