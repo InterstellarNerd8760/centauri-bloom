@@ -174,7 +174,7 @@ def submit_current(api, repo, out_dir, revision="main"):
         create_pr=revision == "main", operations=[CommitOperationAdd(path_in_repo=GGUF_NAME,
                                                       path_or_fileobj=str(artifact))],
         commit_message=f"Add experimental F32 GGUF for {pinned[:12]}")
-    print("GGUF-only PR:", result.pr_url)
+    print("GGUF-only PR:", result.pr_url or result.commit_url)
     return result
 
 
