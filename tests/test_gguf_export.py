@@ -20,7 +20,7 @@ def make_checkpoint(tmp_path):
                             special_tokens=["<|endoftext|>"]))
     tok = tmp_path / "tokenizer.json"
     tokenizer.save(str(tok))
-    cfg = Config(vocab_size=tokenizer.get_vocab_size(), context=16, width=16, heads=4, layers=2)
+    cfg = Config(vocab_size=tokenizer.get_vocab_size(), context=16, width=16, heads=2, layers=2)
     state = Bloom(cfg).state_dict()
     weights = tmp_path / "model.safetensors"
     digest = save_weights(weights, state, state)
@@ -33,11 +33,16 @@ def write_100m_config(path, cfg):
     return path
 
 
-def export_or_fail(*args):
+def export_or_fail(*args, may_reject=False):
+    """Export, turning a crash (and, unless may_reject, a rejection) into an assertion failure."""
     try:
         return export_gguf(*args)
     except TypeError as exc:
         pytest.fail("export_gguf crashed on the checkpoint: %s" % exc)
+    except ValueError as exc:
+        if not may_reject:
+            pytest.fail("export_gguf rejected the checkpoint: %s" % exc)
+        raise
 
 
 def gguf_string(reader, key):
@@ -76,6 +81,7 @@ def test_gguf_accepts_100m_track_checkpoint(tmp_path):
     for old, new in tensor_mapping(cfg).items():
         assert np.array_equal(tensors[new].data, state[old].float().numpy())
     assert gguf_string(reader, "centauri.source_config_sha256") == metrics["config_sha256"]
+    assert int(reader.fields["gpt2.attention.head_count"].parts[-1][0]) == cfg.heads
 
 
 def test_gguf_config_hash_conventions(tmp_path):
@@ -88,7 +94,7 @@ def test_gguf_config_hash_conventions(tmp_path):
     for wrong in ("0" * 64, sha256(b"other")):
         with pytest.raises(ValueError, match="Config hash mismatch"):
             export_or_fail(weights, config, tok, tmp_path / "bad.gguf",
-                           {"config_sha256": wrong, "weights_sha256": digest})
+                           {"config_sha256": wrong, "weights_sha256": digest}, may_reject=True)
     assert not (tmp_path / "bad.gguf").exists()
 
 
@@ -136,7 +142,8 @@ def fake_hub(monkeypatch, source, seen):
 
 
 @pytest.mark.parametrize("revision, sha, create_pr", [("main", "a" * 40, True),
-                                                      ("refs/pr/8", "b" * 40, False)])
+                                                      ("refs/pr/8", "b" * 40, False),
+                                                      ("dev", "c" * 40, False)])
 def test_submit_current_uses_requested_revision(monkeypatch, capsys, tmp_path, revision, sha, create_pr):
     from bloom import gguf_export
     source = tmp_path / "source"
@@ -150,7 +157,7 @@ def test_submit_current_uses_requested_revision(monkeypatch, capsys, tmp_path, r
 
     fake_hub(monkeypatch, source, seen)
     monkeypatch.setattr(gguf_export, "export_gguf", fake_export)
-    api = FakeApi({"main": "a" * 40, "refs/pr/8": "b" * 40})
+    api = FakeApi({"main": "a" * 40, "refs/pr/8": "b" * 40, "dev": "c" * 40})
     kwargs = {} if revision == "main" else {"revision": revision}
     try:
         gguf_export.submit_current(api, "owner/model", tmp_path / "out", **kwargs)
@@ -161,6 +168,7 @@ def test_submit_current_uses_requested_revision(monkeypatch, capsys, tmp_path, r
     assert api.commit["parent_commit"] == sha
     assert api.commit["revision"] == revision
     assert api.commit["create_pr"] is create_pr
+    assert sha[:12] in api.commit["commit_message"]
     assert "None" not in capsys.readouterr().out
 
 
@@ -181,6 +189,7 @@ def test_submit_current_refuses_when_revision_moves(monkeypatch, tmp_path):
                                                              (["--revision", "refs/pr/8"], "refs/pr/8", "b" * 40, False)])
 def test_cli_passes_revision_through(monkeypatch, tmp_path, extra, revision, sha, create_pr):
     import runpy
+    import sys
     cfg, tok, state, weights, digest = make_checkpoint(tmp_path)
     source = tmp_path / "source"
     source.mkdir()
@@ -192,6 +201,7 @@ def test_cli_passes_revision_through(monkeypatch, tmp_path, extra, revision, sha
     fake_hub(monkeypatch, source, seen)
     api = FakeApi({"main": "a" * 40, "refs/pr/8": "b" * 40})
     monkeypatch.setattr("huggingface_hub.HfApi", lambda: api)
+    monkeypatch.delitem(sys.modules, "bloom.gguf_export", raising=False)  # run_module warns if already imported
     monkeypatch.setattr("sys.argv", ["gguf_export", "--current", "--output", str(tmp_path / "out"), *extra])
     runpy.run_module("bloom.gguf_export", run_name="__main__")
     assert seen["snapshot"][1] == sha
