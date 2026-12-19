@@ -14,6 +14,23 @@ Original project code and documentation are licensed under [Apache License 2.0](
 
 The project has trained from-scratch checkpoints up to 98.4M parameters (Bloom Text 0.3) with instruction-tuned chat variants, and training is currently paused due to compute constraints. Source code, experimental checkpoints and contributor resources remain available; there is no live distributed training network. Evaluation, documentation and reproducibility are the current focus. For the current chat interface see [Bloom Hub](https://chat.westonrosch.com/).
 
+## Looking for contributors
+
+We need help with evaluation, documentation, dataset audits, and issue triage — many tasks need no GPU at all. Training is currently paused due to compute constraints, so this is a good time to contribute if you don't have access to GPUs.
+
+| Task | What you'd do | GPU needed? | Good first issue? |
+|------|--------------|-------------|-------------------|
+| [Benchmark Bloom 0.3](https://github.com/InterstellarNerd8760/centauri-bloom/issues/21) | Reproduce the locked arithmetic evaluation, report results, suggest harder test sets | No | Yes |
+| [Audit Text 0.3 model card](https://github.com/InterstellarNerd8760/centauri-bloom/issues/61) | Inspect the Hugging Face model card for missing architecture, data license, or evaluation info | No | Yes |
+| [Document 200M readiness checklist](https://github.com/InterstellarNerd8760/centauri-bloom/issues/62) | Write the plan for when compute returns so a 200M experiment can start without re-deciding priorities | No | Yes |
+| [Audit checkpoint releases](https://github.com/InterstellarNerd8760/centauri-bloom/issues/12) | Verify model cards, SafeTensors, config, tokenizer, checksums on Hugging Face repos | No | Yes |
+| [Review training datasets](https://github.com/InterstellarNerd8760/centauri-bloom/issues/11) | Propose or audit a corpus; document license, provenance, deduplication | No | Yes |
+| [Maintain model registry](https://github.com/InterstellarNerd8760/centauri-bloom/issues/22) | Keep a canonical registry of checkpoints, revisions, and lineage | No | Yes |
+| [Community eval & RL pilot](https://github.com/InterstellarNerd8760/centauri-bloom/issues/33) | Write rubrics, score candidate pairs, build evaluation scripts | No | Yes |
+| [Playground local checkpoint detection](https://github.com/InterstellarNerd8760/centauri-bloom/issues/65) | Surface locally uploaded checkpoints as selectable models in the browser playground | No | Yes |
+
+See [open issues](https://github.com/InterstellarNerd8760/centauri-bloom/issues) for the full list. New contributors are welcome — read [CONTRIBUTING.md](CONTRIBUTING.md) first, then pick an issue.
+
 ## Train Bloom
 
 [**Open the unified trainer in Google Colab**](https://colab.research.google.com/github/InterstellarNerd8760/centauri-bloom/blob/main/notebooks/bloom-trainer.ipynb) · [Upload recovery](https://colab.research.google.com/github/InterstellarNerd8760/centauri-bloom/blob/main/notebooks/bloom-upload-recovery.ipynb)
