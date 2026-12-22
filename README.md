@@ -14,6 +14,21 @@ Original project code and documentation are licensed under [Apache License 2.0](
 
 The project has trained from-scratch checkpoints up to 98.4M parameters (Bloom Text 0.3) with instruction-tuned chat variants, and training is currently paused due to compute constraints. Source code, experimental checkpoints and contributor resources remain available; there is no live distributed training network. Evaluation, documentation and reproducibility are the current focus. For the current chat interface see [Bloom Hub](https://chat.westonrosch.com/).
 
+## Model lineage and rebuilding
+
+| Generation | Base model | Instruction-tuned variant |
+|---|---|---|
+| 0.1 | [Text 0.1](https://huggingface.co/Centauri-Bloom/Bloom-Text-0.1), 13,989,888 parameters in the initial checkpoint | Historical continuation experiments |
+| 0.2 | [Text 0.2](https://huggingface.co/Centauri-Bloom/Bloom-Text-0.2), ~50M parameters | [Chat 0.2](https://huggingface.co/Centauri-Bloom/Bloom-Chat-0.2) |
+| 0.3 | [Text 0.3, session 5](https://huggingface.co/Centauri-Bloom/Bloom-Text-0.3/discussions/8) (`refs/pr/8`), 98,425,344 parameters | [Chat 0.3, session 5](https://huggingface.co/Centauri-Bloom/Bloom-Text-0.3/discussions/9) (`refs/pr/9` on the same Hugging Face repo) |
+
+Text is the pretrained base. Chat fine-tunes it to answer instructions without changing its parameter count. A session is a training checkpoint within a generation; it is not a new architecture.
+
+- **Run the existing checkpoint:** Open Bloom Hub, or use the model weights, config and tokenizer from the matching Hugging Face revision. The [Chat session 5 card](hf/Bloom-Chat-0.3-session5-README.md) records its file names, base, prompt format and evals.
+- **Train your own variant:** Use the [100M training code and shard builder](bloom-100m/) with authorized data, or fine-tune the published Text checkpoint. For 0.1/0.2 and earlier recipes, see the [unified training guide](docs/unified-training.md).
+- **Rebuild the exact release:** The public record does not link the exact prepared Text shards or a complete versioned Chat mixture. Chat session 5 records 108,105 examples, including 60,000 examples from a contributor instruction dataset, but does not pin the upstream dataset URL, revision and exact selection. Use only sources with confirmed rights and document their provenance. See the [release checklist](docs/open-source-ai.md) for what is needed before claiming an official Open Source AI release.
+
+
 ## Looking for contributors
 
 We need help with evaluation, documentation, dataset audits, and issue triage — many tasks need no GPU at all. Training is currently paused due to compute constraints, so this is a good time to contribute if you don't have access to GPUs.
@@ -35,7 +50,7 @@ See [open issues](https://github.com/InterstellarNerd8760/centauri-bloom/issues)
 
 [**Open the unified trainer in Google Colab**](https://colab.research.google.com/github/InterstellarNerd8760/centauri-bloom/blob/main/notebooks/bloom-trainer.ipynb) · [Upload recovery](https://colab.research.google.com/github/InterstellarNerd8760/centauri-bloom/blob/main/notebooks/bloom-upload-recovery.ipynb)
 
-The same notebook runs on Colab, Kaggle, or a local checkout (CUDA, then MPS, then CPU). Select a model size, dataset and step budget, confirm data permission, authorize a Hugging Face token, train, and review the automatically submitted PR. Regular training is paused; coordinate a bounded experiment and pin the intended parent checkpoint before running or uploading candidates. Runs continue from the latest merged [Bloom-Text-0.1 checkpoint](https://huggingface.co/Centauri-Bloom/Bloom-Text-0.1) and later generations such as Bloom Text 0.3. The selected dataset determines whether the run performs pretraining or instruction tuning. Raw contributor data stays private. For recovery, environment setup, and dataset details see the [unified training guide](docs/unified-training.md).
+The same notebook runs on Colab, Kaggle, or a local checkout (CUDA, then MPS, then CPU). Select a model size, dataset and step budget, confirm data permission, authorize a Hugging Face token, train, and review the automatically submitted PR. Regular training is paused; coordinate a bounded experiment and pin the intended parent checkpoint before running or uploading candidates. Runs continue from the latest merged [Bloom-Text-0.1 checkpoint](https://huggingface.co/Centauri-Bloom/Bloom-Text-0.1) and later generations such as Bloom Text 0.3. The selected dataset determines whether the run performs pretraining or instruction tuning. The legacy trainer uses a private copy of contributor data; follow the dataset terms and confirm redistribution rights separately. For recovery, environment setup, and dataset details see the [unified training guide](docs/unified-training.md).
 
 ## Project resources
 
