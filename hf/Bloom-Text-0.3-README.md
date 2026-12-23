@@ -23,6 +23,6 @@ Chat session 5 reports 147/205 (71.7%) on the locked arithmetic evaluation. This
 
 ## Train or rebuild
 
-The [100M training code and shard builder](https://github.com/InterstellarNerd8760/centauri-bloom/tree/main/bloom-100m) are public. You can train a new variant from a published checkpoint or build your own shards from permitted data. The public record does not currently link the exact assembled Text shards or the full pinned Chat mix. The Chat record reports 60,000 contributor instruction examples within the 108,105-example mixture without pinning the upstream dataset URL and revision for that run.
+The [100M training code and shard builder](https://github.com/InterstellarNerd8760/centauri-bloom/tree/main/bloom-100m) are public. You can build new shards from permitted data, but the public record does not currently link the exact assembled Text shards or the full pinned Chat mix. The Chat run selected 60,000 contributor examples, of which 59,768 were used for training and 232 were held out. The exact public upstream dataset URL and revision for those examples are not yet verified.
 
 [Model lineage and rebuild notes](https://github.com/InterstellarNerd8760/centauri-bloom#model-lineage-and-rebuilding) · [Dataset breakdown](https://westonrosch.com/projects/centauri-bloom/#datasets) · [Bloom Hub](https://chat.westonrosch.com/)
