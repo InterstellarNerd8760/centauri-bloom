@@ -2,6 +2,10 @@
 license: apache-2.0
 ---
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/InterstellarNerd8760/centauri-bloom/9ce1b52358a99a8dcf8f57936989d539950ff8be/web/public/icons/apple-touch-icon.png" width="88" height="88" alt="Centauri Bloom logo">
+</p>
+
 # Centauri Bloom 0.3
 
 Centauri Bloom is an independent project training small language models from scratch. It is not BigScience BLOOM or a wrapper around a hosted model. These are experimental checkpoints, not a reviewed Open Source AI release.

@@ -1,10 +1,10 @@
-# Centauri Bloom
+# ![Centauri Bloom](docs/assets/bloom-readme-banner.svg)
 
 **One model. Many contributors. Built from scratch.**
 
 An independent, community-driven experiment in training a small language model from random initialization using volunteer computing resources. The first model name was inspired by the Anti-Doomer community; this is not an official initiative of that community or affiliated with BigScience BLOOM.
 
-[Project page](https://westonrosch.com/projects/centauri-bloom/) · [Discord](https://discord.gg/mThAEaEgWf) · [Contribution guide](CONTRIBUTING.md)
+[Try Bloom Hub](https://chat.westonrosch.com/) · [Explore the models](#model-lineage-and-rebuilding) · [Project page](https://westonrosch.com/projects/centauri-bloom/) · [Contribute](CONTRIBUTING.md) · [Discord](https://discord.gg/mThAEaEgWf)
 
 ## License and open AI commitment
 
@@ -13,6 +13,8 @@ Original project code and documentation are licensed under [Apache License 2.0](
 ## Status
 
 The project has trained from-scratch checkpoints up to 98.4M parameters (Bloom Text 0.3) with instruction-tuned chat variants, and training is currently paused due to compute constraints. Source code, experimental checkpoints and contributor resources remain available; there is no live distributed training network. Evaluation, documentation and reproducibility are the current focus. For the current chat interface see [Bloom Hub](https://chat.westonrosch.com/).
+
+**Bloom 0.4 target:** approximately 200M parameters. This is a [planning target](https://github.com/InterstellarNerd8760/centauri-bloom/issues/62), not a trained checkpoint or a release commitment.
 
 ## Model lineage and rebuilding
 
