@@ -26,7 +26,8 @@ Turns are joined by a newline. `<|endoftext|>` (id 0) ends the last reply. The b
 ## Training
 - Track: instruction-tuning, 5 epochs, 1,571 steps, about 33 minutes on Kaggle T4 x2 (fp16).
 - Batch: 32,768 tokens, peak LR 8e-5, warmup 25 steps.
-- 108,105 examples: Jaron instruction data (60,000), SmolTalk (16,000), generated arithmetic (16,000), GSM8K (3,500), everyday conversations (2,005), plus multi-turn memory, math, and concat slices. Same recipe as the previous Chat 0.3 (PR #7); only the base changed (session 5 instead of session 4).
+- 108,105 training examples and 400 held-out examples. The pre-split input included 60,000 Jaron contributor instructions (59,768 train; 232 held out), plus [SmolTalk](https://huggingface.co/datasets/HuggingFaceTB/smol-smoltalk), generated arithmetic, GSM8K, everyday conversations, and multi-turn memory, math, and concatenation slices. This follows the previous Chat 0.3 recipe (PR #7) with a new session 5 base. It is not the proposed Dolly/OASST1 recipe.
+- The exact prepared input was private on Kaggle; its public upstream contributor dataset, revision and license have not been verified. Downloadable weights do not imply the training mixture can be reconstructed exactly. See the [post-training notes](../docs/post-training.md).
 - Base weights sha256 `69ca03008f938e3cd8c728e5025326090613887a687c0d9cc46da28fc232400e`.
 - Prompt format stored in `metrics.json` as `User: {prompt}\nAssistant:`.
 

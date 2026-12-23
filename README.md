@@ -28,7 +28,7 @@ Text is the pretrained base. Chat fine-tunes it to answer instructions without c
 
 - **Run the existing checkpoint:** Open Bloom Hub, or use the model weights, config and tokenizer from the matching Hugging Face revision. The [Chat session 5 card](hf/Bloom-Chat-0.3-session5-README.md) records its file names, base, prompt format and evals.
 - **Train your own variant:** Use the [100M training code and shard builder](bloom-100m/) with authorized data, or fine-tune the published Text checkpoint. For 0.1/0.2 and earlier recipes, see the [unified training guide](docs/unified-training.md).
-- **Rebuild the exact release:** The public record does not link the exact prepared Text shards or a complete versioned Chat mixture. Chat session 5 records 108,105 examples, including 60,000 examples from a contributor instruction dataset, but does not pin the upstream dataset URL, revision and exact selection. Use only sources with confirmed rights and document their provenance. See the [release checklist](docs/open-source-ai.md) for what is needed before claiming an official Open Source AI release.
+- **Rebuild the exact release:** The public record does not link the exact prepared Text shards or a complete versioned Chat mixture. Chat session 5 records 108,105 training examples and 400 held-out examples. Of the 60,000 contributor instructions selected before the split, 59,768 were used in training and 232 were held out. The exact public upstream dataset revision and license are unverified. Use only sources with confirmed rights and document their provenance. See the [release checklist](docs/open-source-ai.md) for what is needed before claiming an official Open Source AI release.
 
 
 ## Looking for contributors
