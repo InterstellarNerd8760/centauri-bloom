@@ -1,8 +1,16 @@
 # Post-training Bloom Text 0.3: SFT, then response-level RL
 
-Status: code and notebooks only. Nothing here has been run on a GPU yet, no weights are produced by this change, and nothing is uploaded until a person runs a notebook and merges the resulting Hugging Face PR.
+## Released experimental checkpoint vs. planned recipe
 
-Order of work once pretraining session 7 has landed as `Bloom-Text-0.3` PR #8 (about 3.08B token exposures):
+The [Chat 0.3 session 5 candidate](https://huggingface.co/Centauri-Bloom/Bloom-Text-0.3/discussions/9) already ran on Kaggle T4 ×2. Its parent is [Text 0.3 session 5](https://huggingface.co/Centauri-Bloom/Bloom-Text-0.3/discussions/8), pinned at commit `77b3850eeeb99b69771fa3c39220c47d780ffd26` (step 46,998, about 3.08B token exposures). The Chat candidate is pinned at `d668c2c0e2fda1afcb34aa5cbfe5b78de0c0a61a` on the same Hub repo, not on its `main` branch.
+
+The run used 108,105 training examples and 400 held-out examples. The pre-split input included 60,000 contributor instructions: 59,768 in training and 232 in validation. Other sources included [SmolTalk](https://huggingface.co/datasets/HuggingFaceTB/smol-smoltalk), generated arithmetic, GSM8K, and auxiliary conversation and memory slices. The 48,000-example Dolly/OASST1 mixture below is a separate planned recipe, **not** the recipe that produced the session 5 checkpoint.
+
+The session 5 notebook used a prebuilt mixture from a private Kaggle input (version 1). The exact public contributor source, upstream revision/license, and fully reproducible assembled mixture have not been verified. The model's license does not grant rights to redistribute the training examples. See the [checkpoint card](../hf/Bloom-Chat-0.3-session5-README.md) for release metrics and the [open AI checklist](open-source-ai.md) for reproduction requirements.
+
+## Planned SFT and RL notebook workflow
+
+The following workflow describes a different, proposed run, not the existing session 5 candidate. To test the proposed recipe:
 
 1. [`notebooks/bloom-post-sft.ipynb`](../notebooks/bloom-post-sft.ipynb): supervised fine-tune from the newest pretrain PR on the Instruct mix v2. Opens a new PR on `Bloom-Chat-0.3`.
 2. Review and merge that PR (or point the next step at the PR directly).
@@ -14,7 +22,7 @@ Fine-tuning first, RL second: RL needs a model that already knows the `User: ...
 
 | Choice | Value | Why |
 |---|---|---|
-| Parent | newest open PR on `Bloom-Text-0.3` by cumulative tokens (falls back to `main`), pinned to its commit SHA | Session 7 lands as PR #8. A moving `refs/pr/N` can change under a run; the SHA cannot. |
+| Parent | newest open PR on `Bloom-Text-0.3` by cumulative tokens (falls back to `main`), pinned to its commit SHA | Session 5 is PR #8. A moving `refs/pr/N` can change under a run; the SHA cannot. |
 | Start guard | refuses a parent under 2.5B cumulative tokens (`MIN_PARENT_TOKENS`) | Stops a run from silently starting on an older session before PR #8 exists. Set it to 0 on purpose to override. |
 | Data | `Instruct mix v2 (Jaron v2 + open)` | See below. |
 | Optimiser | the existing instruct recipe: AdamW, peak LR 5e-5, cosine to 10%, batch 8 x 4 accumulation, loss on assistant tokens only | Unchanged from the Chat-0.3 SFT that already ran. |
