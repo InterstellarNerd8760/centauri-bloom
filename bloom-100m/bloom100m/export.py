@@ -5,6 +5,7 @@ model.f16.safetensors (the browser prefers it), config.json, tokenizer.json, met
 Nothing is uploaded.
 """
 import argparse
+import hashlib
 import json
 import shutil
 import struct
@@ -12,6 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .integrity import sha256_file
 from .sources import SOURCES
 
 
@@ -37,15 +39,21 @@ def to_f16(src, dst):
 
 
 def export(ckpt_dir, config_path, tokenizer_path, out_dir, eval_json=None):
-    from .train import sha256_file
     ckpt_dir, out = Path(ckpt_dir), Path(out_dir)
-    out.mkdir(parents=True, exist_ok=True)
     state = json.loads((ckpt_dir / "state.json").read_text())
+    settings = state["settings"]
+    config_bytes = Path(config_path).read_bytes()
+    tokenizer_bytes = Path(tokenizer_path).read_bytes()
+    # Training records byte hashes, so verify and write the same bytes unchanged.
+    for name, data in (("config", config_bytes), ("tokenizer", tokenizer_bytes)):
+        if hashlib.sha256(data).hexdigest() != settings[f"{name}_sha256"]:
+            raise RuntimeError(f"{name}.json does not match the checkpoint's training hash")
+
+    out.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(ckpt_dir / "model.safetensors", out / "model.safetensors")
     to_f16(out / "model.safetensors", out / "model.f16.safetensors")
-    shutil.copyfile(tokenizer_path, out / "tokenizer.json")
-    cfg = json.loads(Path(config_path).read_text())
-    (out / "config.json").write_text(json.dumps(cfg, indent=2))
+    (out / "tokenizer.json").write_bytes(tokenizer_bytes)
+    (out / "config.json").write_bytes(config_bytes)
     metrics = {
         "model": "Bloom-Text-0.3 (Bloom 100M)", "training_track": "pretraining", "init": "random",
         "step": state["step"], "train_tokens": state["tokens_seen"], "parameters": state["params"],
