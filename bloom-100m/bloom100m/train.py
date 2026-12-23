@@ -9,7 +9,6 @@ data cursors are restored, and the LR schedule is a function of the global step,
 restarts. No network access and no uploads happen here.
 """
 import argparse
-import hashlib
 import json
 import math
 import os
@@ -25,17 +24,10 @@ import torch.nn.functional as F
 from .model import Bloom, init_weights, load_config, browser_problems, param_count
 from .data import MixtureLoader, val_windows
 from .schedule import lr_at, can_extend, decay_start_step
+from .integrity import sha256_file
 
 FIXED_KEYS = ("config_sha256", "tokenizer_sha256", "manifest_sha256", "seed", "global_seqs",
               "context", "peak_lr", "warmup_steps", "decay_frac", "final_frac", "weight_decay")
-
-
-def sha256_file(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def parse_args(argv=None):
