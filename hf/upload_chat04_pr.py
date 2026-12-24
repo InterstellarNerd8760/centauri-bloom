@@ -1,4 +1,8 @@
-"""Open a Hugging Face PR on Centauri-Bloom/Bloom-Text-0.3 with the Chat 0.4 SFT export (SFT on session 3). Never commits to main."""
+"""Open a Hugging Face PR on Centauri-Bloom/Bloom-Text-0.3 with the Chat 0.4 SFT export (SFT on session 3). Never commits to main.
+
+Historical alias: "Chat 0.4" is the earlier name of the Bloom Chat 0.3 fine-tune from session 3, now on
+Centauri-Bloom/Bloom-Text-0.3 refs/pr/5 (98.4M parameters, 12 layers). It is not part of the 197.7M Bloom 0.4 generation.
+"""
 import hashlib, json, os, sys
 from pathlib import Path
 from huggingface_hub import HfApi, CommitOperationAdd

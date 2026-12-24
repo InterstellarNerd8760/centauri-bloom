@@ -1,5 +1,7 @@
 # Unified Bloom trainer
 
+**Scope:** this notebook covers the 14M (0.1) and 50M (0.2) models through the root `bloom/` package. It does not train Bloom 0.3 (98.4M) or Bloom Text 0.4 (197,655,552 parameters), which use the separate `bloom-100m/` code; see the [notebook index](../notebooks/README.md) for every notebook by generation and status. The "current defaults" below are the defaults of this 0.1/0.2 notebook, not of the 0.3 or 0.4 runs.
+
 [Open Colab](https://colab.research.google.com/github/InterstellarNerd8760/centauri-bloom/blob/main/notebooks/bloom-trainer.ipynb) · [Upload recovery](https://colab.research.google.com/github/InterstellarNerd8760/centauri-bloom/blob/main/notebooks/bloom-upload-recovery.ipynb)
 
 The same notebook also runs on Kaggle and locally. It auto-detects the environment: Colab uses Drive plus a Colab `HF_TOKEN` secret, Kaggle uses `/kaggle/working` plus `UserSecretsClient`, and a local checkout uses `./runs` plus the `HF_TOKEN` environment variable. The trainer picks CUDA, then MPS, then CPU. fp16 autocast is used only on CUDA.
@@ -52,7 +54,7 @@ Each run stores its settings, pinned parent or tokenizer revision, token windows
 
 ## Historical notebooks
 
-Older notebooks remain at their original paths for reproducibility and existing links. Do not start new continuation runs from them. The original scratch experiment and contributor smoke test are distinct from canonical continuation.
+Older notebooks remain at their original paths for reproducibility and existing links; the [notebook index](../notebooks/README.md) lists them. Do not start new continuation runs from them. The original scratch experiment and contributor smoke test are distinct from canonical continuation.
 
 ## GGUF inference export
 
@@ -62,4 +64,4 @@ To add GGUF to the current merged Hugging Face model without training, open uplo
 
 ## Rejection sampling (optional)
 
-A later `STAGE` option in the same notebook runs a Bloom-Chat-0.2 rejection-sampling experiment, or an SFT baseline on the same locked eval. This does not change pretraining defaults, budgets, or the 14M path. Continued pretraining toward about 1B token exposures remains the main priority. See [the RFT plan](rl-plan.md) for the pilot settings, locked evaluation set, and how yield is reported before any full training run.
+A later `STAGE` option in the same notebook runs a Bloom-Chat-0.2 rejection-sampling experiment, or an SFT baseline on the same locked eval. This does not change pretraining defaults, budgets, or the 14M path. At the time this 0.2 stage was written, continued pretraining toward about 1B token exposures was the main priority; the current public model family is Bloom 0.3. See [the RFT plan](rl-plan.md) for the pilot settings, locked evaluation set, and how yield is reported before any full training run.

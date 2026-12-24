@@ -1,5 +1,11 @@
 # Train Bloom
 
+This page documents the original CPU baseline workflow for the 118,528-parameter research model. For later generations, see the [notebook index](../notebooks/README.md):
+
+- **0.1 (about 14M) and 0.2 (50M):** the [unified trainer](unified-training.md) (`notebooks/bloom-trainer.ipynb`).
+- **0.3 (98.4M):** the Kaggle notebooks in [`bloom-100m/kaggle/`](../bloom-100m/kaggle/bloom-100m-pretrain.ipynb) for pretraining, and the [post-training notebooks](post-training.md) for SFT and RL.
+- **Text 0.4 (197,655,552 parameters):** pretraining is in progress on Kaggle; its exact runnable recipe is not yet committed here. See the [200M readiness checklist](200m-readiness.md).
+
 The shared training CLI and [contributor notebook](../notebooks/contributor-training.ipynb) use the existing 118,528-parameter transformer, not the proposed 15M release. The notebook is a front end to the same CLI. Start on authorized CPU hardware; CUDA is optional. Review the repository and dependencies before execution. No account tokens, cloud provisioning or automatic uploads are needed.
 
 ## First public-domain baseline
