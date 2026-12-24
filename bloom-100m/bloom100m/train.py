@@ -25,6 +25,7 @@ from .model import Bloom, init_weights, load_config, browser_problems, param_cou
 from .data import MixtureLoader, val_windows
 from .schedule import lr_at, can_extend, decay_start_step
 from .integrity import sha256_file
+from .telemetry import Telemetry, add_arguments
 
 FIXED_KEYS = ("config_sha256", "tokenizer_sha256", "manifest_sha256", "seed", "global_seqs",
               "context", "peak_lr", "warmup_steps", "decay_frac", "final_frac", "weight_decay")
@@ -58,6 +59,7 @@ def parse_args(argv=None):
     p.add_argument("--log-every", type=int, default=50)
     p.add_argument("--keep-checkpoints", type=int, default=2)
     p.add_argument("--deterministic", action="store_true")
+    add_arguments(p)
     return p.parse_args(argv)
 
 
@@ -281,89 +283,111 @@ def main(argv=None):
 
     t0 = time.monotonic(); last_ckpt = t0; session_steps = 0; last_log = t0
     stop_reason = "finished"
+    telemetry = Telemetry.create(a, out=out, start_step=step, start_tokens=tokens_seen,
+                                 target_step=total_steps, tokens_per_step=tokens_per_step,
+                                 corpus_tokens=manifest.get("train_tokens_total"), parameters=n_params,
+                                 architecture=vars(cfg), t0=t0) if is_main and a.telemetry else None
+    def emit(event, **details):
+        if telemetry is not None:
+            telemetry.emit(event, step=step, tokens_seen=tokens_seen, skipped_steps=skipped, **details)
+
+    emit("run_started")
+    non_finite_failure = False
     if a.deadline_unix is not None:
         say(f"deadline in {(a.deadline_unix - time.time()) / 3600:.2f} h; training budget {a.time_budget_s / 3600:.2f} h")
-    model.train()
-    while step < total_steps:
-        elapsed = time.monotonic() - t0
-        per_step = elapsed / session_steps if session_steps else 0.0
-        margin = 2 * per_step + 120          # one more step + a checkpoint save must still fit
-        stop, stop_reason = False, "finished"
-        if elapsed + per_step > a.time_budget_s:
-            stop, stop_reason = True, "time budget"
-        elif a.deadline_unix is not None and time.time() + margin > a.deadline_unix:
-            stop, stop_reason = True, "deadline"
-        elif a.max_steps_this_session is not None and session_steps >= a.max_steps_this_session:
-            stop, stop_reason = True, "max steps"
-        if world > 1:
-            import torch.distributed as dist
-            flag = torch.tensor([1.0 if stop else 0.0], device=device)
-            dist.all_reduce(flag)
-            stop = flag.item() > 0
-        if stop:
-            break
-        lr = lr_at(step, total_steps, a.peak_lr, a.warmup_steps, a.decay_frac, a.final_frac)
-        for g in opt.param_groups:
-            g["lr"] = lr
-        x, y = loader.batch(step)
-        x = torch.from_numpy(x).to(device); y = torch.from_numpy(y).to(device)
-        opt.zero_grad(set_to_none=True)
-        loss_sum = 0.0
-        for m in range(a.grad_accum):
-            xs, ys = x[m * a.micro_batch:(m + 1) * a.micro_batch], y[m * a.micro_batch:(m + 1) * a.micro_batch]
-            sync = (m == a.grad_accum - 1) or world == 1
-            ctx = train_model.no_sync() if (world > 1 and not sync) else _null()
-            with ctx:
-                with torch.autocast(device_type="cuda", dtype=torch.float16, enabled=use_amp):
-                    logits = train_model(xs)
-                loss = F.cross_entropy(logits.float().flatten(0, 1), ys.flatten()) / a.grad_accum
-                if not use_amp and not torch.isfinite(loss):
-                    raise RuntimeError(f"non-finite loss at step {step}")
-                scaler.scale(loss).backward()
-            loss_sum += loss.item()
-        scaler.unscale_(opt)
-        gnorm = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-        before = scaler.get_scale()
-        scaler.step(opt)
-        scaler.update()
-        if use_amp and scaler.get_scale() < before:
-            skipped += 1
-        step += 1; session_steps += 1; tokens_seen += tokens_per_step
-        if step % a.log_every == 0 or step == 1:
-            now = time.monotonic()
-            say(f"step {step:,}/{total_steps:,} | loss {loss_sum:.4f} | lr {lr:.2e} | gnorm {float(gnorm):.2f} | "
-                f"tokens {tokens_seen:,} | {now - t0:.0f}s | skipped {skipped}")
-            last_log = now
-        val = None
-        if is_main and (step % a.eval_every_steps == 0 or step == total_steps):
-            val = evaluate(model, windows, device, use_amp)
-            say("val " + json.dumps({k: round(v["bits_per_byte"], 4) for k, v in val.items()}))
-            if best is None or val["_all"]["bits_per_byte"] < best["bits_per_byte"]:
-                best = {"step": step, "bits_per_byte": val["_all"]["bits_per_byte"], "loss": val["_all"]["loss"]}
-        want_ckpt = (step % a.ckpt_every_steps == 0 or time.monotonic() - last_ckpt > a.ckpt_every_s)
-        if world > 1:
-            import torch.distributed as dist
-            f = torch.tensor([1.0 if want_ckpt else 0.0], device=device); dist.all_reduce(f); want_ckpt = f.item() > 0
-        if want_ckpt:
-            rngs = gather_rng(world)
-            if is_main:
-                save_checkpoint(ckpt_root, model, opt, scaler, make_state(val), a.keep_checkpoints, rngs)
-                say(f"checkpoint step {step:,}")
-            barrier(); last_ckpt = time.monotonic()
-    final_val = None
-    rngs = gather_rng(world)
-    if is_main:
-        final_val = evaluate(model, windows, device, use_amp)
-        if best is None or final_val["_all"]["bits_per_byte"] < best["bits_per_byte"]:
-            best = {"step": step, "bits_per_byte": final_val["_all"]["bits_per_byte"], "loss": final_val["_all"]["loss"]}
-        save_checkpoint(ckpt_root, model, opt, scaler, make_state(final_val), a.keep_checkpoints, rngs)
-        session.update({"ended_step": step, "tokens_seen": tokens_seen, "seconds": time.monotonic() - t0,
-                        "tokens_per_second_this_session": (session_steps * tokens_per_step) / max(1e-9, time.monotonic() - t0),
-                        "finished": step >= total_steps, "final_val": final_val, "best": best,
-                        "skipped_steps": skipped, "stop_reason": stop_reason, "world": world,
-                        "lr_at_stop": make_state()["lr"]})
-        (out / f"session-{session['started_step']:07d}-{step:07d}.json").write_text(json.dumps(session, indent=2))
-        say(f"session done at step {step:,}/{total_steps:,}; stopped by {stop_reason}; finished={step >= total_steps}")
+    try:
+        model.train()
+        while step < total_steps:
+            elapsed = time.monotonic() - t0
+            per_step = elapsed / session_steps if session_steps else 0.0
+            margin = 2 * per_step + 120          # one more step + a checkpoint save must still fit
+            stop, stop_reason = False, "finished"
+            if elapsed + per_step > a.time_budget_s:
+                stop, stop_reason = True, "time budget"
+            elif a.deadline_unix is not None and time.time() + margin > a.deadline_unix:
+                stop, stop_reason = True, "deadline"
+            elif a.max_steps_this_session is not None and session_steps >= a.max_steps_this_session:
+                stop, stop_reason = True, "max steps"
+            if world > 1:
+                import torch.distributed as dist
+                flag = torch.tensor([1.0 if stop else 0.0], device=device)
+                dist.all_reduce(flag)
+                stop = flag.item() > 0
+            if stop:
+                break
+            lr = lr_at(step, total_steps, a.peak_lr, a.warmup_steps, a.decay_frac, a.final_frac)
+            for g in opt.param_groups:
+                g["lr"] = lr
+            x, y = loader.batch(step)
+            x = torch.from_numpy(x).to(device); y = torch.from_numpy(y).to(device)
+            opt.zero_grad(set_to_none=True)
+            loss_sum = 0.0
+            for m in range(a.grad_accum):
+                xs, ys = x[m * a.micro_batch:(m + 1) * a.micro_batch], y[m * a.micro_batch:(m + 1) * a.micro_batch]
+                sync = (m == a.grad_accum - 1) or world == 1
+                ctx = train_model.no_sync() if (world > 1 and not sync) else _null()
+                with ctx:
+                    with torch.autocast(device_type="cuda", dtype=torch.float16, enabled=use_amp):
+                        logits = train_model(xs)
+                    loss = F.cross_entropy(logits.float().flatten(0, 1), ys.flatten()) / a.grad_accum
+                    if not use_amp and not torch.isfinite(loss):
+                        non_finite_failure = True
+                        raise RuntimeError(f"non-finite loss at step {step}")
+                    scaler.scale(loss).backward()
+                loss_sum += loss.item()
+            scaler.unscale_(opt)
+            gnorm = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            before = scaler.get_scale()
+            scaler.step(opt)
+            scaler.update()
+            if use_amp and scaler.get_scale() < before:
+                skipped += 1
+            step += 1; session_steps += 1; tokens_seen += tokens_per_step
+            if step % a.log_every == 0 or step == 1:
+                now = time.monotonic()
+                say(f"step {step:,}/{total_steps:,} | loss {loss_sum:.4f} | lr {lr:.2e} | gnorm {float(gnorm):.2f} | "
+                    f"tokens {tokens_seen:,} | {now - t0:.0f}s | skipped {skipped}")
+                last_log = now
+                emit("heartbeat", loss=loss_sum, lr=lr, grad_norm=float(gnorm))
+            val = None
+            if is_main and (step % a.eval_every_steps == 0 or step == total_steps):
+                val = evaluate(model, windows, device, use_amp)
+                say("val " + json.dumps({k: round(v["bits_per_byte"], 4) for k, v in val.items()}))
+                emit("validation", val=val, loss=loss_sum, lr=lr, grad_norm=float(gnorm))
+                if best is None or val["_all"]["bits_per_byte"] < best["bits_per_byte"]:
+                    best = {"step": step, "bits_per_byte": val["_all"]["bits_per_byte"], "loss": val["_all"]["loss"]}
+            want_ckpt = (step % a.ckpt_every_steps == 0 or time.monotonic() - last_ckpt > a.ckpt_every_s)
+            if world > 1:
+                import torch.distributed as dist
+                f = torch.tensor([1.0 if want_ckpt else 0.0], device=device); dist.all_reduce(f); want_ckpt = f.item() > 0
+            if want_ckpt:
+                rngs = gather_rng(world)
+                if is_main:
+                    save_checkpoint(ckpt_root, model, opt, scaler, make_state(val), a.keep_checkpoints, rngs)
+                    say(f"checkpoint step {step:,}")
+                    emit("checkpoint_local")
+                barrier(); last_ckpt = time.monotonic()
+        final_val = None
+        rngs = gather_rng(world)
+        if is_main:
+            final_val = evaluate(model, windows, device, use_amp)
+            emit("validation", val=final_val)
+            if best is None or final_val["_all"]["bits_per_byte"] < best["bits_per_byte"]:
+                best = {"step": step, "bits_per_byte": final_val["_all"]["bits_per_byte"], "loss": final_val["_all"]["loss"]}
+            save_checkpoint(ckpt_root, model, opt, scaler, make_state(final_val), a.keep_checkpoints, rngs)
+            emit("checkpoint_local")
+            session.update({"ended_step": step, "tokens_seen": tokens_seen, "seconds": time.monotonic() - t0,
+                            "tokens_per_second_this_session": (session_steps * tokens_per_step) / max(1e-9, time.monotonic() - t0),
+                            "finished": step >= total_steps, "final_val": final_val, "best": best,
+                            "skipped_steps": skipped, "stop_reason": stop_reason, "world": world,
+                            "lr_at_stop": make_state()["lr"]})
+            (out / f"session-{session['started_step']:07d}-{step:07d}.json").write_text(json.dumps(session, indent=2))
+            say(f"session done at step {step:,}/{total_steps:,}; stopped by {stop_reason}; finished={step >= total_steps}")
+            emit("run_completed", finished=step >= total_steps, stop_reason=stop_reason)
+    except BaseException as exc:
+        emit("run_failed", failure=("non_finite_loss" if non_finite_failure else
+                                    "interrupted" if isinstance(exc, KeyboardInterrupt) else "trainer_exception"))
+        raise
     barrier()
     if world > 1:
         import torch.distributed as dist
