@@ -12,7 +12,7 @@ This folder is self-contained: it is not part of the `bloom` package and CI does
   - `bloom-100m-speed-test.ipynb`: GPU T4 x2, internet on, no secrets. 1-GPU vs 2-GPU DDP tokens/s, memory, loss sanity, resume check. Uploads nothing.
   - `bloom-100m-pretrain.ipynb`: one pretraining session. GPU T4 x2, internet on, no secrets, input `westonrosch/bloom-100m-shards`. Trains about 11 h, saves a full resumable checkpoint, runs evals (`bloom100m.evaluate`), and leaves export-ready files in `/kaggle/working/export`. Uploads nothing. **Session 2+:** also attach this notebook's previous version output as an input and set `SESSION = 2` (3, ...). The notebook refuses to start if `SESSION` and the attached inputs disagree.
 
-No private data (Jaron's set is SFT-only and stays in its private Kaggle dataset) and no secrets live in this folder.
+No private data and no secrets live in this folder. Jaron's cleaned v2 instruction dataset is SFT-only and is public at [`data/jaron-instruct/bloom_instruction_expanded_v2.json`](../data/jaron-instruct/bloom_instruction_expanded_v2.json) and on Hugging Face at [`Centauri-Bloom/Bloom-Text-Instructions`](https://huggingface.co/datasets/Centauri-Bloom/Bloom-Text-Instructions).
 
 Training sessions (after the shards and speed test):
 
