@@ -20,3 +20,18 @@ Training sessions (after the shards and speed test):
       --tokenizer DATA/tokenizer.json --data DATA --out /kaggle/working/run \
       [--resume /kaggle/input/<previous-session-output>/run/checkpoints]
     python -m bloom100m.export --checkpoint RUN/checkpoints/step-XXXXXXX --config ... --tokenizer ... --out export
+
+### Explicit Text 0.4 inference export
+
+For the trained 197,655,552-parameter Text 0.4 architecture, use the same exporter
+with the explicit identity flag (never publish it under the legacy 0.3 label):
+
+    python -m bloom100m.export --checkpoint RUN/checkpoints/step-XXXXXXX --config CONFIG.json --tokenizer TOKENIZER.json --out export --model-id Bloom-Text-0.4
+
+The exporter checks the recorded model/config/tokenizer hashes, the 0.4 architecture
+and parameter count; its output is inference-only (F32 and F16, not optimizer or
+RNG state). Existing 0.3 callers may omit `--model-id`. The metadata's planned
+source shares describe recipe targets, not observed cumulative exposures. Archive
+the exact training state, manifest and checkpoint separately for reproducibility.
+A full exported checkpoint must pass strict native load and real browser/device
+smoke tests before claiming runtime compatibility or publishing a release.
