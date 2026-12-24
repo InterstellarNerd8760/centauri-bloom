@@ -106,7 +106,7 @@ def scrub_private_artifacts(out_dir):
     """Delete tokenized-data caches and resume state from a finished run folder. Returns removed names.
 
     Kaggle saves everything under /kaggle/working with the notebook version. The processed corpus holds the
-    token windows of the private Jaron set, so it must not stay in an output that could ever be shared.
+    token windows of the Jaron set, so it must not stay in an output that could ever be shared.
     """
     removed = []
     for name in PRIVATE_LOCAL:

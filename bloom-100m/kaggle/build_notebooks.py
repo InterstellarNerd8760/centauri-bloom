@@ -70,7 +70,7 @@ Trains the 16,384-token digit-split tokenizer, then reads the pretraining mix st
 **Kaggle settings:** Accelerator **None (CPU)** · Internet **On** · Secrets **none** (every source is public) · Persistence: off.
 **After it finishes:** Save Version (Save & Run All). Then, from the notebook's Output tab, choose **New Dataset**, name it `bloom-100m-shards` and make it **Private**, which gives `westonrosch/bloom-100m-shards`.
 **Expected:** about 4.1 GB of output. The box measured 150M tokens in 113 s on 8 cores, so on Kaggle's 4 cores this is an estimate of about 45 min–2 h, well inside the 12 h CPU limit. Read the last lines starting `SHARDS OK` / `NEXT`.
-Jaron's private data is **not** used here; it only goes into SFT later.
+Jaron's instruction data is **not** used here; it only goes into SFT later.
 '''),
         code('''
 #@title Settings

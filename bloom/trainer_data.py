@@ -317,7 +317,7 @@ def load_jaron_sources(jaron_path):
     return rows, sources
 
 def download_jaron_repo(repo, token, revision="main"):
-    """Fetch reviewed Jaron JSON files from a private Hugging Face dataset repo."""
+    """Fetch reviewed Jaron JSON files from a Hugging Face dataset repo."""
     from huggingface_hub import snapshot_download
     root = Path(snapshot_download(repo_id=repo, repo_type="dataset", revision=revision or "main",
                                   token=token, allow_patterns=["*.json"]))
@@ -329,7 +329,7 @@ def download_jaron_repo(repo, token, revision="main"):
             matches.append(path)
     if not matches:
         raise ValueError(
-            "No reviewed Jaron JSON was found in %s. Upload bloom_instruction_expanded.json to that private dataset, or set JARON_FILE."
+            "No reviewed Jaron JSON was found in %s. Upload bloom_instruction_expanded.json to that dataset, or set JARON_FILE."
             % repo
         )
     return matches
@@ -519,7 +519,7 @@ def prepare_instruct_mix(tokenizer, context, eot, seed, jaron_path, source_loade
                  "source_sha256": file_meta[0]["source_sha256"] if len(file_meta)==1 else [f["source_sha256"] for f in file_meta],
                  "files": file_meta, "source_count": len(raw_jaron), "filtered_count": len(jaron_rows),
                  "cap": jaron_cap, "weight": weights["Jaron"],
-                 "note": "Private contributor input; raw examples are not uploaded. Confirm permission and review accuracy. No public license is recorded in this repository. Multiple reviewed files are combined and de-duplicated."}]
+                 "note": "Contributor input by Jaron, open-sourced for Centauri Bloom (cleaned v2 is public in data/jaron-instruct/); raw examples are not uploaded. Review accuracy. No formal license is recorded in this repository. Multiple reviewed files are combined and de-duplicated."}]
     for name in INSTRUCT_SOURCES:
         rows, meta = source_loader(name, tokenizer, context, eot)
         source_rows[name] = rows
@@ -567,7 +567,7 @@ def prepare(recipe, repo, tokenizer, context, eot, seed, jaron_path=None, budget
             source = {"dataset":"Jaron instruction expanded",
                       "source_sha256": file_meta[0]["source_sha256"] if len(file_meta)==1 else [f["source_sha256"] for f in file_meta],
                       "files": file_meta,
-                      "note":"Private contributor input; raw examples are not uploaded. Confirm permission and review accuracy."}
+                      "note":"Contributor input by Jaron, open-sourced for Centauri Bloom; raw examples are not uploaded. Review accuracy."}
         else:
             rows = arithmetic_rows()
             source = {"dataset":"Original arithmetic and basic instruction pilot"}

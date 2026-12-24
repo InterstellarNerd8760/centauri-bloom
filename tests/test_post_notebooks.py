@@ -44,7 +44,7 @@ def test_sft_notebook_defaults_and_private_data_handling():
     assert "newest_pretrain(" in joined and "scrub_private_artifacts(" in joined
     assert "locked_eval=bool(RUN_LOCKED_EVAL)" in joined
     assert '/kaggle/input' in joined and "reviewed(" in joined
-    # Jaron is read from the private input only: no HF dataset download, no Drive upload of it.
+    # Jaron is read from the attached Kaggle input only: no HF dataset download, no Drive upload of it.
     assert "download_jaron_repo" not in joined and "JARON_HF_REPO" not in joined
     assert "FORCE_UPLOAD" in joined and "parent_val_loss_same_windows" in joined
 
