@@ -13,7 +13,7 @@ This is an independent project training small language models from scratch (not 
 - `docs/` — guides: roadmap, training, post-training, architecture, checkpoints, open-source AI.
 - `experiments/` — dated experiment records (baseline 001, Chat 0.3 CPU evals).
 - `web/` — Bloom Hub browser app.
-- `configs/` — model configs for 0.1, 0.2, 0.3.
+- `configs/` — model configs for 0.1, 0.2, 0.3, 0.4.
 - `tests/` — pytest suite; `python -m pytest`.
 
 ## Single source of truth
