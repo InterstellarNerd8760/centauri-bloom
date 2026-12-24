@@ -1,0 +1,8 @@
+{
+  "vocab_size": 16384,
+  "context": 1024,
+  "width": 768,
+  "heads": 12,
+  "layers": 26,
+  "notes": "Bloom 0.4 (Bloom-Text-0.4, 200M class). 197,655,552 unique parameters (tied embedding/head counted once). Same block as Bloom 0.3 (pre-LN, GELU, 4x MLP, learned positions, tied head) with 26 layers instead of 12, and the same 16384-vocab tokenizer. Reference architecture record: the live 0.4 run hashes the config file it was started with, so export a 0.4 checkpoint with that run's own config file, not this one, unless the bytes match."
+}
