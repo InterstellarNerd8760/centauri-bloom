@@ -6,8 +6,8 @@ This is an independent project training small language models from scratch (not 
 
 - `bloom/` — root package: unified trainer for 14M (Bloom 0.1) and 50M (Bloom 0.2) training.
 - `bloom-100m/` — self-contained `bloom100m` package: Bloom Text 0.3 (98.4M) trainer; also used by Text 0.4 runs.
-- `notebooks/` — index at `notebooks/README.md`; historical and active Colab/Kaggle notebooks by generation.
-- `hf/` — model card drafts for Hugging Face (Chat 0.3 session cards; 0.4/0.5 are historical aliases of Chat 0.3).
+- `notebooks/` — index at `notebooks/README.md`; active 0.1/0.2 trainer and recovery notebooks, active 0.3 post-training notebooks, and a few historical 0.1/0.2 notebooks kept for reproducibility. Superseded 0.1 notebooks were removed in cleanup and remain in git history.
+- `hf/` — model card drafts for Hugging Face (Bloom Chat 0.3 session 5 and Bloom Text 0.3 cards, plus the Chat 0.3 session 5 upload script).
 - `data/jaron-instruct/` — Jaron's cleaned v2 instruction dataset (99,971 rows); see its README.
 - `datasets/` — public-domain-v1 corpus and locked RFT eval set.
 - `docs/` — guides: roadmap, training, post-training, architecture, checkpoints, open-source AI.
@@ -23,7 +23,7 @@ Current project status and the model lineage table live ONLY in `README.md`. No 
 ## Standing rules
 
 - Hugging Face uploads only as a new HF pull request, and only when the candidate beats its parent; never replace `model.safetensors` on `main`.
-- All 100M chat fine-tunes — including `hf/Bloom-Chat-0.4-README.md` and `hf/Bloom-Chat-0.5-README.md` — are Bloom Chat 0.3 versions, never Chat 0.4 or Chat 0.5.
+- All 100M chat fine-tunes are Bloom Chat 0.3 versions, never Chat 0.4 or Chat 0.5. Older fine-tunes first labeled "Chat 0.4" (`Centauri-Bloom/Bloom-Text-0.3` `refs/pr/5`) and "Chat 0.5" (`refs/pr/7`) are earlier Chat 0.3 versions.
 - Do not hand-edit the training-telemetry branch.
 - Jaron's instruct data is open-sourced (credited to Jaron, she/her); see `data/jaron-instruct/README.md`. No SPDX license is recorded for it yet — do not claim one.
 - Never commit secrets or tokens. All changes through reviewed pull requests.

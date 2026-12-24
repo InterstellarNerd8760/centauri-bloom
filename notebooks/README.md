@@ -1,6 +1,6 @@
 # Bloom notebooks: current and historical
 
-This index lists every `.ipynb` file in the repository on `main` (16 notebooks). Historical notebooks stay at their original paths for reproducibility and existing links; none are removed. Which notebook to use depends on the model generation and on which training code it calls.
+This index lists every `.ipynb` file in the repository on `main` (12 notebooks). A few historical notebooks stay at their original paths for reproducibility; superseded 0.1 notebooks that nothing else referenced were removed, and they remain available in git history. Which notebook to use depends on the model generation and on which training code it calls.
 
 ## Two training codebases
 
@@ -37,16 +37,12 @@ See [`bloom-100m/README.md`](../bloom-100m/README.md) for settings.
 | [`notebooks/bloom-trainer.ipynb`](bloom-trainer.ipynb) | "Unified trainer" for Colab, Kaggle or local use. It currently offers only the **14M** (0.1) and **50M** (0.2) models through `bloom/`, with stages for instruction tuning, 50M continued pretraining and rejection sampling. It does **not** train the 0.3 (98.4M) or 0.4 (197.7M) models; integrating those tracks through `bloom100m` is planned next. Guide: [unified training](../docs/unified-training.md). |
 | [`notebooks/bloom-upload-recovery.ipynb`](bloom-upload-recovery.ipynb) | Submits an already completed 0.1/0.2 continuation run whose upload failed, or exports GGUF from the current merged checkpoint, without retraining. |
 
-## Historical / legacy (preserved, not for new runs)
+## Historical / legacy (kept for reproducibility, not for new runs)
 
 | Notebook | Generation | What it was for |
 |---|---|---|
 | [`notebooks/contributor-training.ipynb`](contributor-training.ipynb) | Baseline | Offline single-worker smoke test of the 118,528-parameter research baseline. |
-| [`notebooks/colab-bloom-0.1-t4.ipynb`](colab-bloom-0.1-t4.ipynb) | 0.1 | Initial about-14M training from scratch on a Colab T4. |
 | [`notebooks/colab-bloom-0.1-continue.ipynb`](colab-bloom-0.1-continue.ipynb) | 0.1 | Public-domain + TinyStories continuation. |
-| [`notebooks/bloom-fineweb-edu-colab.ipynb`](bloom-fineweb-edu-colab.ipynb) | 0.1 | FineWeb-Edu + TinyStories continuation. |
-| [`notebooks/bloom-knowledge-pretraining.ipynb`](bloom-knowledge-pretraining.ipynb) | 0.1 | Knowledge pretraining, Cosmopedia by default. |
 | [`notebooks/bloom-instruction-tuning.ipynb`](bloom-instruction-tuning.ipynb) | 0.1 | Instruction pilot with arithmetic and basic response-only examples. |
 | [`notebooks/bloom-jaren-instruction-colab.ipynb`](bloom-jaren-instruction-colab.ipynb) | 0.1 | Contributor (Jaron) instruction dataset tuning. |
-| [`notebooks/bloom-final-14m-kaggle.ipynb`](bloom-final-14m-kaggle.ipynb) | 0.1 | Final 14M Kaggle language experiment. |
 | [`notebooks/pretrain-continue.ipynb`](pretrain-continue.ipynb) | 0.2 | One continued-pretraining session of Bloom Text 0.2 (54,807,040 parameters). |

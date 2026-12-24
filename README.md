@@ -4,7 +4,7 @@
 
 An independent, community-driven experiment in training a small language model from random initialization using volunteer computing resources. The first model name was inspired by the Anti-Doomer community; this is not an official initiative of that community or affiliated with BigScience BLOOM.
 
-[Try Bloom Hub](https://chat.westonrosch.com/) · [Explore the models](#model-lineage-and-rebuilding) · [Project page](https://westonrosch.com/projects/centauri-bloom/) · [Contribute](CONTRIBUTING.md) · [Discord](https://discord.gg/mThAEaEgWf)
+[Try Bloom Hub](https://chat.westonrosch.com/) · [Explore the models](#model-lineage-and-rebuilding) · [Project page](https://westonrosch.com/projects/centauri-bloom/) · [Contribute](CONTRIBUTING.md) · [Agent guide](AGENTS.md) · [Discord](https://discord.gg/mThAEaEgWf)
 
 ## License and open AI commitment
 
@@ -51,7 +51,7 @@ See [open issues](https://github.com/InterstellarNerd8760/centauri-bloom/issues)
 
 [**Open the unified trainer in Google Colab**](https://colab.research.google.com/github/InterstellarNerd8760/centauri-bloom/blob/main/notebooks/bloom-trainer.ipynb) · [Upload recovery](https://colab.research.google.com/github/InterstellarNerd8760/centauri-bloom/blob/main/notebooks/bloom-upload-recovery.ipynb)
 
-The same notebook runs on Colab, Kaggle, or a local checkout (CUDA, then MPS, then CPU). Select a model size, dataset and step budget, confirm data permission, authorize a Hugging Face token, train, and review the automatically submitted PR. The unified notebook covers historical recipes; it is not the verified 0.4 training recipe. Coordinate a bounded experiment with the maintainers and pin the intended parent checkpoint before running or uploading candidates. Runs continue from the latest merged [Bloom-Text-0.1 checkpoint](https://huggingface.co/Centauri-Bloom/Bloom-Text-0.1) and later generations such as Bloom Text 0.3. The selected dataset determines whether the run performs pretraining or instruction tuning. The legacy trainer uses a private copy of contributor data; follow the dataset terms and confirm redistribution rights separately. For recovery, environment setup, and dataset details see the [unified training guide](docs/unified-training.md).
+The same notebook runs on Colab, Kaggle, or a local checkout (CUDA, then MPS, then CPU). Select a model size, dataset and step budget, confirm data permission, authorize a Hugging Face token, train, and review the automatically submitted PR. The unified notebook covers historical recipes; it is not the verified 0.4 training recipe. Coordinate a bounded experiment with the maintainers and pin the intended parent checkpoint before running or uploading candidates. Runs continue from the latest merged [Bloom-Text-0.1 checkpoint](https://huggingface.co/Centauri-Bloom/Bloom-Text-0.1) and later generations such as Bloom Text 0.3. The selected dataset determines whether the run performs pretraining or instruction tuning. Jaron's cleaned v2 instruction dataset is public at [`data/jaron-instruct/bloom_instruction_expanded_v2.json`](data/jaron-instruct/bloom_instruction_expanded_v2.json) and on Hugging Face at [`Centauri-Bloom/Bloom-Text-Instructions`](https://huggingface.co/datasets/Centauri-Bloom/Bloom-Text-Instructions); follow its dataset terms and confirm redistribution rights separately. For recovery, environment setup, and dataset details see the [unified training guide](docs/unified-training.md).
 
 ## Project resources
 
