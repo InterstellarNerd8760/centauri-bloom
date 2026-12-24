@@ -5,8 +5,11 @@ quantization loss; inference engines may still differ numerically.
 """
 import argparse
 from dataclasses import fields
+import hashlib
 import json
+import os
 from pathlib import Path
+import tempfile
 
 from bloom.notebook_workflow import sha256
 
@@ -38,11 +41,14 @@ def tensor_mapping(cfg):
     return mapping
 
 
-def tokenizer_metadata(path, vocab_size):
+def tokenizer_metadata(path, vocab_size, *, expected_sha256=None):
     """Only accept the GPT-2 byte-level BPE pipeline, never silently relabel another tokenizer."""
     from tokenizers import Tokenizer
     from gguf import TokenType
-    spec = json.loads(Path(path).read_text())
+    raw = Path(path).read_bytes()
+    if expected_sha256 is not None and hashlib.sha256(raw).hexdigest() != expected_sha256:
+        raise ValueError("Tokenizer hash mismatch")
+    spec = json.loads(raw)
     model = spec["model"]
     pre = spec.get("pre_tokenizer") or {}
     decoder = spec.get("decoder") or {}
@@ -56,7 +62,7 @@ def tokenizer_metadata(path, vocab_size):
             or model.get("continuing_subword_prefix") or model.get("end_of_word_suffix")
             or model.get("ignore_merges", False)):
         raise ValueError("Tokenizer is not supported by this GPT-2 GGUF exporter.")
-    tok = Tokenizer.from_file(str(path))
+    tok = Tokenizer.from_str(raw.decode("utf-8"))
     if tok.get_vocab_size() != vocab_size:
         raise ValueError("Tokenizer size mismatch")
     tokens = [tok.id_to_token(i) for i in range(vocab_size)]
@@ -96,11 +102,20 @@ def export_gguf(weights, config, tokenizer, output, metrics):
     mapping = tensor_mapping(cfg)
     if set(mapping) != set(state):
         raise ValueError("Unsupported model tensor schema")
-    tokens, types, merges, eos = tokenizer_metadata(tokenizer, cfg.vocab_size)
+    tokenizer_digest = sha256(tokenizer)
+    # Legacy checkpoints may lack this field; newer checkpoints pin it.
+    if metrics.get("tokenizer_sha256", tokenizer_digest) != tokenizer_digest:
+        raise ValueError("Tokenizer hash mismatch")
+    tokens, types, merges, eos = tokenizer_metadata(
+        tokenizer, cfg.vocab_size, expected_sha256=tokenizer_digest)
     output = Path(output)
     if output.resolve() in {Path(p).resolve() for p in (weights, config, tokenizer)}:
         raise ValueError("Output must not replace the source checkpoint")
-    tmp = output.with_name(output.name + ".tmp")
+    # A fixed .tmp name could collide with a source file or another export.
+    fd, tmp_name = tempfile.mkstemp(prefix="." + output.name + ".", suffix=".tmp",
+                                   dir=output.parent)
+    os.close(fd)
+    tmp = Path(tmp_name)
     try:
         writer = gguf.GGUFWriter(tmp, "gpt2")
         writer.add_name(metrics.get("model") or DEFAULT_MODEL_NAME)
@@ -121,7 +136,7 @@ def export_gguf(weights, config, tokenizer, output, metrics):
         writer.add_add_bos_token(False)
         writer.add_add_eos_token(False)
         writer.add_string("centauri.source_weights_sha256", metrics["weights_sha256"])
-        writer.add_string("centauri.source_tokenizer_sha256", sha256(tokenizer))
+        writer.add_string("centauri.source_tokenizer_sha256", tokenizer_digest)
         writer.add_string("centauri.source_config_sha256", metrics["config_sha256"])
         for old, new in mapping.items():
             writer.add_tensor(new, state[old].float().numpy())
