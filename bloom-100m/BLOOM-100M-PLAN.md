@@ -43,7 +43,7 @@ Written Nov 30, 2026 by Alcor (Bloom Training); updated 1:35 PM PT after Weston'
   - No code sites (Stack Overflow is excluded) and no non-English sites. `medicalsciences` isn't in this dataset.
   - Answers in this dataset are capped at under 1,000 characters each, which suits "no rambling".
 - **Licensing:** the ShareAlike sources (Wikipedia, Stack Exchange) need attribution in the model card. This was already the case for the 0.2 data notes.
-- **Not included:** YouTube, code repos, and anything private. **Jaron's data goes into SFT only**, read from the private Kaggle dataset `westonrosch/jaron-instruct-private`. The pretraining shard builder never touches it.
+- **Not included:** YouTube, code repos, and anything private. **Jaron's data goes into SFT only**, read from the cleaned v2 file in `data/jaron-instruct/` (open-sourced, credited to Jaron, she/her; proposed for Hugging Face dataset Centauri-Bloom/Bloom-Text-Instructions PR #1; no SPDX license recorded yet). The pretraining shard builder never touches it.
 - Curated sources (Wikipedia, Stack Exchange) may come in a little under budget. In that case they just weigh slightly less; they are never repeated many times. All other sources must fill their budget or the build stops.
 
 ## 4. Compute and schedule (all estimates, based on the 28k tok/s measurement)
@@ -56,7 +56,7 @@ Written Nov 30, 2026 by Alcor (Bloom Training); updated 1:35 PM PT after Weston'
 - **Modal overflow:** the listed GPU-only rate is $0.000164/s for a T4, about $0.59/h, so $30 covers at most about 50 T4-hours before CPU and RAM charges. Use it only if Kaggle stalls, and check the cap first.
 
 ## 5. Post-training (after pretrain, about 1 more week of light quota)
-1. **SFT** (about 1–2 h, estimate): the existing instruct mix (Dolly, OASST1, GSM8K train) + **Jaron data from the private Kaggle dataset `westonrosch/jaron-instruct-private` only** + short answers from license-OK sources: `HuggingFaceTB/smoltalk` (Apache-2.0 subsets), our own synthetic math, and optionally answers written by Qwen2.5-1.5B-Instruct (Apache-2.0) on Kaggle. The teacher answers are only data. Bloom's weights still start from random init. Answers stay short, with a no-rambling filter.
+1. **SFT** (about 1–2 h, estimate): the existing instruct mix (Dolly, OASST1, GSM8K train) + **Jaron data from the cleaned v2 file in `data/jaron-instruct/` only** (open-sourced; no SPDX license recorded yet) + short answers from license-OK sources: `HuggingFaceTB/smoltalk` (Apache-2.0 subsets), our own synthetic math, and optionally answers written by Qwen2.5-1.5B-Instruct (Apache-2.0) on Kaggle. The teacher answers are only data. Bloom's weights still start from random init. Answers stay short, with a no-rambling filter.
 2. **DPO** on Weston's thumbs ratings (the same recipe that worked for PR #6, minutes of compute).
 3. **GRPO only for checkable math**, and only if SFT leaves room. It's capped by the beat-parent gate.
 

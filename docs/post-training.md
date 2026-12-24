@@ -36,7 +36,7 @@ The cleaned Jaron v2 file (99,971 pairs, see the data note below) is about 3.5x 
 
 | Source | Weight | Unique train pairs | Mixed train examples | Passes |
 |---|---:|---:|---:|---:|
-| Jaron v2 (private) | 4 | 30,000 | 24,000 | 0.8 |
+| Jaron v2 | 4 | 30,000 | 24,000 | 0.8 |
 | Dolly-15k (CC BY-SA 3.0) | 2 | 11,000 | 12,000 | 1.1 |
 | OASST1 first-turn English (Apache-2.0, PII dropped) | 1 | 2,030 | 6,000 | 3.0 |
 | GSM8K train (MIT) | 1 | 6,500 | 6,000 | 0.9 |
@@ -48,10 +48,12 @@ These counts were measured locally by running `prepare_instruct_mix` on the real
 - Only about 2,000 OASST1 rows survive the English, first-turn, PII and 512-token filters. If more diversity is wanted, that is the source to widen.
 - The mean supervised length is about 72 tokens, so 3,000 steps should cost about the same as the earlier Chat SFT.
 
-### Jaron's data stays private
+### Jaron's data
 
-- The notebook reads Jaron only from the attached private Kaggle input. It has no Hugging Face dataset download path and no Drive upload.
-- Only allowlisted files are accepted (by SHA-256). This change adds the cleaned v2 hash `395fbe80...88b0`, in its own commit so it can be dropped. A hash is not data.
+Jaron's cleaned v2 dataset (`data/jaron-instruct/bloom_instruction_expanded_v2.json`, 99,971 rows, SHA-256 `395fbe80c62ed9890a1646944d9b266a2825936c2e0dee6adc913fcc5fef88b0`) is open-sourced in this repo, credited to Jaron (she/her), and proposed for the Hugging Face dataset Centauri-Bloom/Bloom-Text-Instructions (HF dataset PR #1). See `data/jaron-instruct/README.md`. No SPDX license is recorded for it yet.
+
+- As written today, `notebooks/bloom-post-sft.ipynb` still reads Jaron from an attached Kaggle input under `/kaggle/input` (it has no Hugging Face dataset download path and no Drive upload). Only allowlisted files are accepted, by SHA-256 (`bloom/trainer_data.py` lists the cleaned v2 hash).
+
 - The candidate PR carries only: `model.safetensors`, `config.json`, `tokenizer.json`, `metrics.json`, `data-provenance.json` (counts, hashes and file names), `evaluation.json` (fixed prompts, no Jaron rows) and `bloom-f32.gguf`. `assert_upload_clean` fails closed on anything else, and the notebook refuses to upload if the provenance file contains `prompt` or `response` fields.
 - The run folder holds `processed-corpus.npz`, which is the tokenized (so decodable) training windows. The last cell deletes it, plus resume state, after the upload. The notebook also refuses to start until you tick that the notebook is **Private**; Kaggle saves everything in `/kaggle/working` with the notebook version.
 - The RL stage never reads Jaron at all.

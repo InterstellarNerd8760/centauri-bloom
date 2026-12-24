@@ -38,7 +38,7 @@ Do not start with PPO, a large reward model, or a paid judge. Implement any late
 | HuggingFaceH4/orca_dpo_pairs | MIT on the card | Skip for now (GPT-4 traces). |
 | stanfordnlp/SHP | Unclear Reddit scrape | Skip. |
 
-Jaron's reviewed set stays private and is not required for the yield-only pilot. It is required for the SFT baseline and for an RFT training run that replays the original mix.
+Jaron's cleaned v2 dataset is open-sourced in this repo (`data/jaron-instruct/`; no SPDX license recorded yet). It is not required for the yield-only pilot. The original reviewed set was required for the SFT baseline and for an RFT training run that replays the original mix.
 
 ### Auto-generated verifiable tasks (what the pilot uses)
 
@@ -94,6 +94,6 @@ PARENT_HF_REVISION = "refs/pr/1"
 JARON_FILE = ""
 ```
 
-Enable Internet and a GPU (T4 x2 is fine; one T4 is enough). The Hugging Face `HF_TOKEN` secret is still used to read the Chat parent; a yield-only run will not upload. Jaron's private dataset is not required for this pilot. After the run, read `rft-yield.json` for kept/total overall and per source (`arithmetic`, `gsm8k`), and `locked-eval-parent.json` for Chat-0.2's score on the locked set, including the "12 times 5" probe.
+Enable Internet and a GPU (T4 x2 is fine; one T4 is enough). The Hugging Face `HF_TOKEN` secret is still used to read the Chat parent; a yield-only run will not upload. Jaron's dataset is not required for this pilot. After the run, read `rft-yield.json` for kept/total overall and per source (`arithmetic`, `gsm8k`), and `locked-eval-parent.json` for Chat-0.2's score on the locked set, including the "12 times 5" probe.
 
 If kept responses are well under a few dozen, do not train. Diversify or simplify verifiable prompts first. If yield is healthy, a later pair of runs can train: `STAGE=rft`, `RFT_TRAIN=True`, `STEPS=1500`, with a 25% original-SFT replay, and `STAGE=rft-baseline` at the same steps and learning rate, both scored on the locked eval. Success is a gain on the 200 held-out arithmetic items, a lower repetition rate, a correct "12 times 5" more often than not, and no collapse on the open probes. Official GSM8K test accuracy will probably stay low; treat any gain as a bonus. Do not merge on validation loss alone, and do not overwrite Chat-0.2 except by reviewing a new Hugging Face PR.

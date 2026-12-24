@@ -22,7 +22,7 @@ Briefly describe what you want to train and why.
 ## Dataset
 - Recipe (e.g. Instruct mix v2, FineWeb-Edu + literature + TinyStories):
 - Step budget:
-- Jaron data (if any): confirm you have permission and the file is a private Kaggle input
+- Jaron data (if any): the cleaned v2 is open-sourced in `data/jaron-instruct/` (see its README; no SPDX license recorded yet)
 
 ## Steps
 1. Comment here before starting, with hardware, planned shard, token/step budget, and parent revision.
