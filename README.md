@@ -12,9 +12,7 @@ Original project code and documentation are licensed under [Apache License 2.0](
 
 ## Status
 
-The project has trained from-scratch checkpoints up to 98.4M parameters (Bloom Text 0.3) with instruction-tuned chat variants, and training is currently paused due to compute constraints. Source code, experimental checkpoints and contributor resources remain available; there is no live distributed training network. Evaluation, documentation and reproducibility are the current focus. For the current chat interface see [Bloom Hub](https://chat.westonrosch.com/).
-
-**Bloom 0.4 target:** approximately 200M parameters. This is a [planning target](https://github.com/InterstellarNerd8760/centauri-bloom/issues/62), not a trained checkpoint or a release commitment.
+Bloom Text 0.3 (98.4M parameters) and its instruction-tuned variants remain the current public model family. Bloom Text 0.4 is a new **197,655,552-parameter** from-scratch pretraining run. Its 100M and 200M token-exposure checkpoints are saved privately; Session 3 is targeting 500M cumulative exposures. Follow the [training monitor](https://westonrosch.com/projects/centauri-bloom/training/) for verified progress and the [readiness checklist](docs/200m-readiness.md) for release gates. The 4B exposure horizon is provisional. No 0.4 weights or Chat release have been published, and there is no live distributed training network.
 
 ## Model lineage and rebuilding
 
@@ -23,6 +21,7 @@ The project has trained from-scratch checkpoints up to 98.4M parameters (Bloom T
 | 0.1 | [Text 0.1](https://huggingface.co/Centauri-Bloom/Bloom-Text-0.1), 13,989,888 parameters in the initial checkpoint | Historical continuation experiments |
 | 0.2 | [Text 0.2](https://huggingface.co/Centauri-Bloom/Bloom-Text-0.2), ~50M parameters | [Chat 0.2](https://huggingface.co/Centauri-Bloom/Bloom-Chat-0.2) |
 | 0.3 | [Text 0.3, session 5](https://huggingface.co/Centauri-Bloom/Bloom-Text-0.3/discussions/8) (`refs/pr/8`), 98,425,344 parameters | [Chat 0.3, session 5](https://huggingface.co/Centauri-Bloom/Bloom-Text-0.3/discussions/9) (`refs/pr/9` on the same Hugging Face repo) |
+| 0.4 | [Text 0.4 pretraining in progress](https://westonrosch.com/projects/centauri-bloom/training/), 197,655,552 parameters; no public weights yet | Planned after base pretraining and evaluation |
 
 Text is the pretrained base. Chat fine-tunes it to answer instructions without changing its parameter count. A session is a training checkpoint within a generation; it is not a new architecture.
 
@@ -33,7 +32,7 @@ Text is the pretrained base. Chat fine-tunes it to answer instructions without c
 
 ## Looking for contributors
 
-We need help with evaluation, documentation, dataset audits, and issue triage — many tasks need no GPU at all. Training is currently paused due to compute constraints, so this is a good time to contribute if you don't have access to GPUs.
+We need help with evaluation, documentation, dataset audits, and issue triage — many tasks need no GPU at all. While 0.4 pretraining runs, CPU-only evaluation, documentation, and dataset provenance work are particularly useful.
 
 | Task | What you'd do | GPU needed? | Good first issue? |
 |------|--------------|-------------|-------------------|
@@ -52,7 +51,7 @@ See [open issues](https://github.com/InterstellarNerd8760/centauri-bloom/issues)
 
 [**Open the unified trainer in Google Colab**](https://colab.research.google.com/github/InterstellarNerd8760/centauri-bloom/blob/main/notebooks/bloom-trainer.ipynb) · [Upload recovery](https://colab.research.google.com/github/InterstellarNerd8760/centauri-bloom/blob/main/notebooks/bloom-upload-recovery.ipynb)
 
-The same notebook runs on Colab, Kaggle, or a local checkout (CUDA, then MPS, then CPU). Select a model size, dataset and step budget, confirm data permission, authorize a Hugging Face token, train, and review the automatically submitted PR. Regular training is paused; coordinate a bounded experiment and pin the intended parent checkpoint before running or uploading candidates. Runs continue from the latest merged [Bloom-Text-0.1 checkpoint](https://huggingface.co/Centauri-Bloom/Bloom-Text-0.1) and later generations such as Bloom Text 0.3. The selected dataset determines whether the run performs pretraining or instruction tuning. The legacy trainer uses a private copy of contributor data; follow the dataset terms and confirm redistribution rights separately. For recovery, environment setup, and dataset details see the [unified training guide](docs/unified-training.md).
+The same notebook runs on Colab, Kaggle, or a local checkout (CUDA, then MPS, then CPU). Select a model size, dataset and step budget, confirm data permission, authorize a Hugging Face token, train, and review the automatically submitted PR. The unified notebook covers historical recipes; it is not the verified 0.4 training recipe. Coordinate a bounded experiment with the maintainers and pin the intended parent checkpoint before running or uploading candidates. Runs continue from the latest merged [Bloom-Text-0.1 checkpoint](https://huggingface.co/Centauri-Bloom/Bloom-Text-0.1) and later generations such as Bloom Text 0.3. The selected dataset determines whether the run performs pretraining or instruction tuning. The legacy trainer uses a private copy of contributor data; follow the dataset terms and confirm redistribution rights separately. For recovery, environment setup, and dataset details see the [unified training guide](docs/unified-training.md).
 
 ## Project resources
 
