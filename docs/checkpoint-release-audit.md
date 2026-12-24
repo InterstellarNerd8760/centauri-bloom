@@ -38,7 +38,7 @@ part of the issue #12 request.
 | Training/evaluation logs | Summary JSON only; no raw training logs. | Missing | Summary JSON/yield fields only; no raw training logs. |
 | GGUF export | `bloom-f32.gguf` present (PR #14 merged). Exporter exists (`bloom/gguf_export.py`) but no recorded llama.cpp tokenization/logit verification for this artifact. | Not applicable (no accepted weights) | `bloom-f32.gguf` present. No recorded llama.cpp tokenization/logit verification for this artifact. |
 | Candidate/accepted revision review | 14 merged PRs visible; main contains accepted artifacts. | 7 open PRs, 0 merged; candidates not audited here. | 2 merged PRs, 4 open PRs visible; main contains accepted artifacts. Open PRs not audited here. |
-| Private data / credentials | No secrets observed in public files; private Jaron corpus is referenced by name/provenance only and must not be published. | No artifacts on main. | Provenance references instruction mix including private Jaron-derived data; no raw private data/credentials observed in public files. |
+| Private data / credentials | No secrets observed in public files; Jaron corpus is referenced by name/provenance only. The cleaned v2 dataset is open-sourced in `data/jaron-instruct/` (added after this audit date). | No artifacts on main. | Provenance references instruction mix including Jaron-derived data; no raw private data/credentials observed in public files. |
 
 ## Findings and missing artifacts
 
@@ -80,7 +80,7 @@ part of the issue #12 request.
   despite being merged; release notes should explain acceptance criteria.
 - **Missing for release readiness:** complete model card, immutable source
   commit, raw training logs, standalone checksum manifest, clear license/PII
-  review for the instruction/RFT data mix (including private Jaron-derived data
+  review for the instruction/RFT data mix (including Jaron-derived data
   and third-party dataset terms), and documented GGUF runtime verification.
 - **OSAID/release policy:** do not label as OSAID-conforming. Apply
   `docs/open-source-ai.md` before any official release.

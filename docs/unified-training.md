@@ -21,7 +21,7 @@ For the 50M pretraining mix choose **FineWeb-Edu + literature + TinyStories**: a
 
 | Dataset | Objective | Preparation |
 |---|---|---|
-| Jaron | Response-only instruction tuning | Original private JSON, hash checked; normalized-prompt held-out split |
+| Jaron | Response-only instruction tuning | Original JSON, hash checked; normalized-prompt held-out split |
 | FineWeb-Edu + TinyStories | Next-token pretraining | Approximately 7.5M and 2.5M source tokens respectively; fixed budgets, independent source validation |
 | FineWeb-Edu | Next-token pretraining | sample-10BT, approximately 7.5M source tokens |
 | TinyStories | Next-token pretraining | Approximately 2.5M source tokens |
@@ -30,11 +30,13 @@ For the 50M pretraining mix choose **FineWeb-Edu + literature + TinyStories**: a
 | Public-domain + TinyStories | Next-token pretraining | Verified literature corpus plus approximately 2.5M TinyStories tokens |
 | FineWeb-Edu + literature + TinyStories | Next-token pretraining | Approximately 20M FineWeb-Edu tokens, the full public-domain-v1 corpus, and approximately 500k TinyStories tokens; intended for 50M from-scratch runs |
 | Arithmetic instruction pilot | Response-only instruction tuning | Original generated arithmetic and basic examples; experimental |
-| Instruct mix (Jaron + open) | Response-only instruction tuning | Hash-checked private Jaron set, upweighted, plus capped English Dolly-15k (CC BY-SA 3.0), OASST1 first-turn replies (Apache-2.0, PII dropped), and GSM8K train (MIT). Examples longer than context 512 are dropped. Starts from the 50M pretrained checkpoint; 14M runs target Bloom-Chat-0.1 and leave Bloom-Text-0.1 unchanged |
+| Instruct mix (Jaron + open) | Response-only instruction tuning | Hash-checked Jaron set, upweighted, plus capped English Dolly-15k (CC BY-SA 3.0), OASST1 first-turn replies (Apache-2.0, PII dropped), and GSM8K train (MIT). Examples longer than context 512 are dropped. Starts from the 50M pretrained checkpoint; 14M runs target Bloom-Chat-0.1 and leave Bloom-Text-0.1 unchanged |
 
 Source token budgets are not the number of training exposures. 14M continuation steps use 16 examples per microbatch and two accumulated microbatches. 50M from-scratch steps use 8 examples per microbatch and four accumulated microbatches, so both keep a 32-example effective batch. Instruction batches mask prompts and padding in the loss and count non-padding input tokens separately. The 14M tokenizer is reused for 50M; the 14M weights are not. Repeated passes over small datasets can overfit. The original literature + TinyStories notebook used a different story sampling budget; the new selector uses bounded streaming.
 
-Jaron's reviewed JSON is hash-checked and never committed. On Colab it is read from Drive's `MyDrive/centauri-bloom-data/bloom_instruction_expanded.json`, from the optional private `JARON_HF_REPO` dataset, or from an upload that is then saved onto Drive. Multiple reviewed files can be combined and de-duplicated; only allowlisted hashes are accepted. It is required for the Instruct mix and the Jaron recipe. Do not redistribute it without permission. This repository does not record a public license for that contributor set.
+Jaron's original reviewed JSON is hash-checked; the unified trainer does not commit it. On Colab it is read from Drive's `MyDrive/centauri-bloom-data/bloom_instruction_expanded.json`, from the optional `JARON_HF_REPO` dataset, or from an upload that is then saved onto Drive. Multiple reviewed files can be combined and de-duplicated; only allowlisted hashes are accepted. It is required for the Instruct mix and the Jaron recipe. This repository does not record a public license for the original contributor set.
+
+Note: the cleaned v2 file (`data/jaron-instruct/bloom_instruction_expanded_v2.json`, 99,971 rows, SHA-256 `395fbe80c62ed9890a1646944d9b266a2825936c2e0dee6adc913fcc5fef88b0`) is open-sourced in this repo, credited to Jaron (she/her), and proposed for the Hugging Face dataset Centauri-Bloom/Bloom-Text-Instructions (HF dataset PR #1). See `data/jaron-instruct/README.md`. No SPDX license is recorded for v2 yet.
 
 The Instruct mix uses the same `User: {prompt}\nAssistant:` template as the Jaron recipe, with loss on assistant tokens only. After filtering and unique caps, Jaron is upweighted (relative weight 4) against Dolly (2), OASST1 (2), and GSM8K (1), with at most 24,000 training examples after repeats so a 3,000-step 50M run fits about 1–2 hours on a free T4 (batch 8, accumulation 4, learning rate 5e-5). Dolly is CC BY-SA 3.0; review attribution and share-alike obligations before merging Bloom-Chat-0.2. OASST1 conversations can contain personal data; labelled PII and disallowed-content rows are dropped, but a residual risk remains. GSM8K's official test split is not used. HuggingFaceTB/smol-smoltalk is not included because it is synthetic and includes model-generated subsets such as Magpie.
 
@@ -46,7 +48,7 @@ Set `STAGE` to `pretrain-continue` to resume [Bloom-Text-0.2](https://huggingfac
 
 This path uses the existing cosine-with-warmup schedule with a peak learning rate of 1e-4 (decaying to 1e-5), batch size 8, and gradient accumulation 4, so each step is still 16,384 token exposures. Hugging Face does not store `partial-optimizer.pt`, so a new session starts a fresh AdamW. Mid-run recovery with `RECOVER_RUN_DIR` still restores optimizer state when that file is present.
 
-For `FineWeb-Edu + literature + TinyStories`, continued pretraining raises the FineWeb-Edu budget from 20M to 100M tokens and TinyStories from 500k to 2.5M, and still includes the full public-domain-v1 corpus. The from-scratch budgets are unchanged. The packed Text-0.2 mix was 20,846,592 unique training tokens (40,716 windows), so another 10,000 steps on that same mix would be about eight more epochs. The larger FineWeb-Edu sample from `sample-10BT` (ODC-By 1.0; underlying web rights vary) is the intended way to add unique tokens. No extra Kaggle input dataset is required; enable Internet. Jaron's private file is not used.
+For `FineWeb-Edu + literature + TinyStories`, continued pretraining raises the FineWeb-Edu budget from 20M to 100M tokens and TinyStories from 500k to 2.5M, and still includes the full public-domain-v1 corpus. The from-scratch budgets are unchanged. The packed Text-0.2 mix was 20,846,592 unique training tokens (40,716 windows), so another 10,000 steps on that same mix would be about eight more epochs. The larger FineWeb-Edu sample from `sample-10BT` (ODC-By 1.0; underlying web rights vary) is the intended way to add unique tokens. No extra Kaggle input dataset is required; enable Internet. Jaron's file is not used.
 
 ## Recovery
 
