@@ -45,3 +45,19 @@ def test_reject_nonmatching_tokenizer(tmp_path):
     tokenizer.save(str(p))
     with pytest.raises(ValueError, match="not supported"):
         tokenizer_metadata(p, 0)
+
+
+def test_tensor_names_follow_gguf_gpt2_convention():
+    """llama.cpp looks up GPT-2 tensors by the names in gguf's tensor table (position_embd, not pos_embd)."""
+    import gguf
+    from bloom.gguf_export import tensor_mapping
+    cfg = Config(vocab_size=280, context=16, width=16, heads=4, layers=2)
+    expected = set()
+    for tensor in gguf.MODEL_TENSORS[gguf.MODEL_ARCH.GPT2]:
+        name = gguf.TENSOR_NAMES[tensor]
+        for i in range(cfg.layers):
+            expected.add(name.replace("{bid}", str(i)) + ".weight")
+            if tensor not in (gguf.MODEL_TENSOR.TOKEN_EMBD, gguf.MODEL_TENSOR.POS_EMBD, gguf.MODEL_TENSOR.OUTPUT):
+                expected.add(name.replace("{bid}", str(i)) + ".bias")
+    assert set(tensor_mapping(cfg).values()) == expected
+    assert "position_embd.weight" in tensor_mapping(cfg).values()
