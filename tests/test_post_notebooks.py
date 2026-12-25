@@ -29,7 +29,7 @@ def test_notebooks_parse_and_only_open_prs(path):
     assert 'os.environ.get("HF_TOKEN")' in joined and "UserSecretsClient" in joined
     assert "print(AUTH_API.token" not in joined and "print(token" not in joined
     assert "provenance_is_private_safe(" in joined
-    assert settings(code[0])["REPO_REF"] == "post-training-sft-rl"
+    assert settings(code[0])["REPO_REF"] == "main"  # the post-training branch is merged
 
 
 def test_sft_notebook_defaults_and_private_data_handling():
@@ -58,3 +58,9 @@ def test_rl_notebook_defaults_and_no_jaron():
     joined = "\n".join(code)
     assert "jaron" not in joined.lower()
     assert 'metrics["candidate_uploadable"]' in joined and "run_from_payload" in joined
+
+
+def test_sft_notebook_trains_the_98m_model_and_finds_repo_jaron_data():
+    joined = "\n".join(cells(NOTEBOOKS[0]))
+    assert 'model_size="98M"' in joined and 'model_size="50M"' not in joined
+    assert "data" in joined and "jaron-instruct" in joined
