@@ -38,6 +38,8 @@ def parse_args(argv=None):
     p.add_argument("--data", required=True, help="folder with manifest.json and shards")
     p.add_argument("--out", required=True)
     p.add_argument("--resume", default=None, help="checkpoints folder of a previous session")
+    p.add_argument("--allow-data-switch", action="store_true",
+                   help="allow resuming onto a different data manifest; resets data cursors while preserving model, optimizer, scaler, RNG, and global step")
     p.add_argument("--total-tokens", type=float, default=2e9)
     p.add_argument("--micro-batch", type=int, default=8)
     p.add_argument("--grad-accum", type=int, default=8)
@@ -241,14 +243,19 @@ def main(argv=None):
 
     out = Path(a.out)
     ckpt_root = out / "checkpoints"
-    step, tokens_seen, skipped, best = 0, 0, 0, None
+    step, tokens_seen, skipped, best, data_switches = 0, 0, 0, None, []
     resume_dir = find_latest(a.resume) if a.resume else find_latest(ckpt_root)
     if a.resume and resume_dir is None:
         raise SystemExit("--resume given but no checkpoint found there")
     if resume_dir is not None:
         st = load_checkpoint(resume_dir, model, opt, scaler, device, rank, world)
         old = st["settings"]
+        data_switches = list(st.get("data_switches", []))
         diff = [k for k in FIXED_KEYS if old.get(k) != settings[k]]
+        switched_data = False
+        if a.allow_data_switch and "manifest_sha256" in diff:
+            diff.remove("manifest_sha256")
+            switched_data = True
         if diff:
             raise SystemExit(f"cannot resume: settings changed {diff}")
         if settings["total_steps"] != old["total_steps"]:
@@ -256,7 +263,17 @@ def main(argv=None):
                 say(f"keeping total_steps={old['total_steps']} (can only extend before decay starts)")
                 settings["total_steps"] = old["total_steps"]
         total_steps = settings["total_steps"]
-        loader.load_state(st["data"])
+        if switched_data:
+            data_switches.append({
+                "at_step": st["step"],
+                "at_tokens_seen": st["tokens_seen"],
+                "from_manifest_sha256": old.get("manifest_sha256"),
+                "to_manifest_sha256": settings["manifest_sha256"],
+            })
+            say(f"data switch at step {st['step']:,}: {str(old.get('manifest_sha256', ''))[:12]} -> "
+                f"{settings['manifest_sha256'][:12]} (data cursors reset)")
+        else:
+            loader.load_state(st["data"])
         step, tokens_seen, skipped, best = st["step"], st["tokens_seen"], st["skipped_steps"], st.get("best")
         say(f"resumed from {resume_dir} at step {step:,} ({tokens_seen:,} tokens)")
     if world > 1:
@@ -272,16 +289,21 @@ def main(argv=None):
     session = {"started_step": step, "events": []}
 
     def make_state(val=None):
-        return {"step": step, "tokens_seen": tokens_seen, "skipped_steps": skipped, "settings": settings,
-                "data": loader.state(), "best": best, "params": n_params, "last_val": val,
-                "world": world, "lr": lr_at(step, total_steps, a.peak_lr, a.warmup_steps, a.decay_frac, a.final_frac)}
+        st = {"step": step, "tokens_seen": tokens_seen, "skipped_steps": skipped, "settings": settings,
+              "data": loader.state(), "best": best, "params": n_params, "last_val": val,
+              "world": world, "lr": lr_at(step, total_steps, a.peak_lr, a.warmup_steps, a.decay_frac, a.final_frac)}
+        if data_switches:
+            st["data_switches"] = data_switches
+        return st
 
     def barrier():
         if world > 1:
             import torch.distributed as dist
             dist.barrier()
 
-    t0 = time.monotonic(); last_ckpt = t0; session_steps = 0; last_log = t0
+    t0 = time.monotonic(); last_ckpt = t0; session_steps = 0; last_log = t0; last_hb = t0
+    hb_interval = (a.telemetry_heartbeat_s if a.telemetry_heartbeat_s is not None else
+                   (a.telemetry_push_interval_s if getattr(a, "telemetry_github_repo", None) else None))
     stop_reason = "finished"
     telemetry = Telemetry.create(a, out=out, start_step=step, start_tokens=tokens_seen,
                                  target_step=total_steps, tokens_per_step=tokens_per_step,
@@ -348,7 +370,13 @@ def main(argv=None):
                 say(f"step {step:,}/{total_steps:,} | loss {loss_sum:.4f} | lr {lr:.2e} | gnorm {float(gnorm):.2f} | "
                     f"tokens {tokens_seen:,} | {now - t0:.0f}s | skipped {skipped}")
                 last_log = now
+                last_hb = now
                 emit("heartbeat", loss=loss_sum, lr=lr, grad_norm=float(gnorm))
+            elif telemetry is not None and hb_interval is not None and hb_interval > 0:
+                now = time.monotonic()
+                if now - last_hb >= hb_interval:
+                    last_hb = now
+                    emit("heartbeat", loss=loss_sum, lr=lr, grad_norm=float(gnorm))
             val = None
             if is_main and (step % a.eval_every_steps == 0 or step == total_steps):
                 val = evaluate(model, windows, device, use_amp)
@@ -388,6 +416,9 @@ def main(argv=None):
         emit("run_failed", failure=("non_finite_loss" if non_finite_failure else
                                     "interrupted" if isinstance(exc, KeyboardInterrupt) else "trainer_exception"))
         raise
+    finally:
+        if telemetry is not None:
+            telemetry.close()
     barrier()
     if world > 1:
         import torch.distributed as dist
