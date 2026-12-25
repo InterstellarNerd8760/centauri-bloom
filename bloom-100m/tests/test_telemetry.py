@@ -103,3 +103,93 @@ def test_training_emitter_resume_with_synthetic_fixture(sample_data, tmp_path):
     assert rows2[-1]["cumulative_elapsed_sec"] is None and rows2[-1]["durable_checkpoint_step"] is None
     state = json.loads((tmp_path / "run/checkpoints/step-0000004/state.json").read_text())
     assert state["step"] == rows2[-1]["checkpoint_step"] and state["weights_sha256"] and state["optimizer_sha256"] and state["rng_sha256"]
+
+
+def test_live_github_status_pusher_mocked_http(tmp_path, monkeypatch):
+    import base64
+    import io
+    from bloom100m.telemetry import _GitHubStatusPusher, Telemetry
+
+    store = {
+        "sha": "sha-initial",
+        "doc": {
+            "schema_version": 1,
+            "mode": "observed_snapshot",
+            "events": [{"session_id": "prev-session", "sequence": 1, "event_type": "checkpoint_durable"}],
+        },
+    }
+    calls = []
+
+    class _Resp(io.BytesIO):
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+
+    def fake_urlopen(req, timeout=10.0):
+        method = req.get_method()
+        calls.append((method, req.full_url))
+        assert req.get_header("Authorization") == "Bearer test-token"
+        if method == "GET":
+            encoded = base64.b64encode(json.dumps(store["doc"]).encode("utf-8")).decode("ascii")
+            return _Resp(json.dumps({"sha": store["sha"], "content": encoded}).encode("utf-8"))
+        if method == "PUT":
+            body = json.loads(req.data.decode("utf-8"))
+            assert body["branch"] == "training-telemetry"
+            assert body["sha"] == store["sha"]
+            store["doc"] = json.loads(base64.b64decode(body["content"]).decode("utf-8"))
+            store["sha"] = f"sha-{len(calls)}"
+            return _Resp(json.dumps({"content": {"sha": store["sha"]}}).encode("utf-8"))
+        raise AssertionError(f"unexpected method {method}")
+
+    pusher = _GitHubStatusPusher(
+        repo="InterstellarNerd8760/centauri-bloom",
+        branch="training-telemetry",
+        path="status.json",
+        token="test-token",
+        interval_s=0.05,
+        opener=fake_urlopen,
+    )
+    monkeypatch.setenv("BLOOM_TELEMETRY_GITHUB_TOKEN", "test-token")
+    t = create(tmp_path, args(telemetry_session="s5-live-test"))
+    t.pusher = pusher
+    emit(t, "run_started", 30)
+    val = {
+        "_all": {"loss": 2.9, "bits_per_byte": 0.91, "tokens": 64},
+        "wikipedia": {"loss": 2.7, "bits_per_byte": 0.85, "tokens": 32},
+        "youtube-commons": {"loss": 3.1, "bits_per_byte": 0.97, "tokens": 32},
+    }
+    emit(t, "validation", 35, val=val)
+    emit(t, "heartbeat", 36, loss=2.8, lr=6e-4, grad_norm=0.4)
+    emit(t, "run_completed", 36, stop_reason="max steps", finished=False)
+    t.close(timeout=5.0)
+
+    assert store["doc"]["schema_version"] == 1
+    assert store["doc"]["mode"] == "observed_snapshot"
+    s5_events = [e for e in store["doc"]["events"] if e["session_id"] == "s5-live-test"]
+    assert [e["event_type"] for e in s5_events] == ["run_started", "validation", "heartbeat", "run_completed"]
+    assert set(s5_events[1]["validation_by_source"]) == {"_all", "wikipedia", "youtube-commons"}
+    assert store["doc"]["events"][0]["session_id"] == "prev-session"
+    assert any(m == "PUT" for m, _ in calls)
+
+
+def test_live_github_status_pusher_failure_is_isolated(tmp_path):
+    import urllib.error
+    from bloom100m.telemetry import _GitHubStatusPusher
+
+    def failing_urlopen(req, timeout=10.0):
+        raise urllib.error.URLError("network down")
+
+    t = create(tmp_path, args(telemetry_session="s5-fail-isolated"))
+    t.pusher = _GitHubStatusPusher(
+        repo="InterstellarNerd8760/centauri-bloom",
+        branch="training-telemetry",
+        path="status.json",
+        token="secret-should-not-leak",
+        interval_s=0.01,
+        opener=failing_urlopen,
+    )
+    emit(t, "run_started", 30)
+    emit(t, "run_completed", 31, stop_reason="max steps", finished=False)
+    t.close(timeout=5.0)
+    assert not t.disabled
+    rows = read(t)
+    assert len(rows) == 2 and rows[-1]["status"] == "completed"

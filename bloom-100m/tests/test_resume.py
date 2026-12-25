@@ -114,3 +114,52 @@ def test_deadline_stops_early(sample_data, tmp_path):
     assert st["step"] == 0
     sess = json.loads(next(out.glob("session-*.json")).read_text())
     assert sess["stop_reason"] == "deadline"
+
+
+def test_allow_data_switch_requires_flag_and_resets_cursors(sample_data, tmp_path):
+    """Resuming onto a different manifest requires --allow-data-switch, resets cursors, and preserves step/opt."""
+    import hashlib
+    from bloom100m import build_data
+    from conftest import LOCAL
+
+    alt = tmp_path / "alt_data"
+    alt_args = [
+        "--out", str(alt), "--mix", "s5",
+        "--tokenizer", str(sample_data / "tokenizer.json"),
+        "--total-train-tokens", "2e5", "--val-tokens", "2000",
+        "--shard-tokens", "50000", "--val-every", "10", "--allow-incomplete",
+        "--only", "fineweb-edu", "--only", "wikipedia", "--only", "youtube-commons",
+        "--local", f"fineweb-edu={LOCAL['fineweb-edu']}",
+        "--local", f"wikipedia={LOCAL['fineweb-edu']}",
+        "--local", f"youtube-commons={LOCAL['tinystories']}",
+    ]
+    build_data.main(alt_args)
+    old_hash = hashlib.sha256((sample_data / "manifest.json").read_bytes()).hexdigest()
+    new_hash = hashlib.sha256((alt / "manifest.json").read_bytes()).hexdigest()
+    assert old_hash != new_hash
+
+    cfg = tiny_config(tmp_path / "cfg.json")
+    s1 = tmp_path / "s1"
+    train.main(_args(cfg, sample_data, s1, "--max-steps-this-session", "4"))
+    w4, st4 = _final(s1)
+    assert st4["step"] == 4 and st4["settings"]["manifest_sha256"] == old_hash
+
+    # Without --allow-data-switch: refused
+    with pytest.raises(SystemExit):
+        train.main(_args(cfg, alt, tmp_path / "s2_fail", "--resume", str(s1 / "checkpoints")))
+
+    # With --allow-data-switch: succeeds, keeps step/tokens continuity, resets cursors onto alt manifest
+    s2 = tmp_path / "s2_ok"
+    train.main(_args(cfg, alt, s2, "--resume", str(s1 / "checkpoints"),
+                     "--allow-data-switch", "--max-steps-this-session", "4"))
+    w8, st8 = _final(s2)
+    assert st8["step"] == 8
+    assert st8["tokens_seen"] == 8 * 4 * 32
+    assert st8["settings"]["manifest_sha256"] == new_hash
+    assert set(st8["data"]["cursors"]) == {"fineweb-edu", "wikipedia", "youtube-commons"}
+    assert sum(st8["data"]["cursors"].values()) == 4 * 4 * 32
+    assert len(st8["data_switches"]) == 1
+    assert st8["data_switches"][0]["at_step"] == 4
+    assert st8["data_switches"][0]["from_manifest_sha256"] == old_hash
+    assert st8["data_switches"][0]["to_manifest_sha256"] == new_hash
+    assert not all(torch.equal(w4[k], w8[k]) for k in w4)

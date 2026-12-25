@@ -14,20 +14,20 @@ from pathlib import Path
 
 from . import arithmetic, tokenizer as T
 from .shards import build_source, write_manifest
-from .sources import SOURCES, BY_NAME, iter_hf, iter_local, texts
+from .sources import MIXES, SOURCES, BY_NAME, get_sources, iter_hf, iter_local, texts
 
 
 def source_texts(src, local, seed):
     if src.name == "arithmetic":
         return None, (p["text"] for p in arithmetic.generate(10 ** 12, seed=seed))
     if src.name in local:
-        return "local:" + Path(local[src.name]).name, texts(src, iter_local(local[src.name]))
+        return "local:" + Path(local[src.name]).name, texts(src, iter_local(local[src.name], seed=seed, columns=src.columns))
     revision, rows = iter_hf(src, seed=seed)
     return revision, texts(src, rows)
 
 
-def tokenizer_sample(local, chars_total, seed):
-    for src in SOURCES:
+def tokenizer_sample(local, chars_total, seed, sources=SOURCES):
+    for src in sources:
         budget = int(chars_total * src.share)
         _, it = source_texts(src, local, seed + 7)
         used = 0
@@ -41,7 +41,9 @@ def tokenizer_sample(local, chars_total, seed):
 def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--out", required=True)
-    p.add_argument("--local", action="append", default=[], help="name=path to a .jsonl/.parquet")
+    p.add_argument("--mix", choices=sorted(MIXES), default="s4", help="source mixture profile (default: s4)")
+    p.add_argument("--local", "--local-override", dest="local", action="append", default=[],
+                   help="name=path to a .jsonl/.parquet file or directory")
     p.add_argument("--only", action="append", default=None, help="limit to these sources")
     p.add_argument("--vocab-size", type=int, default=16384)
     p.add_argument("--tokenizer-chars", type=float, default=400e6)
@@ -57,6 +59,7 @@ def main(argv=None):
     a = p.parse_args(argv)
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     local = dict(kv.split("=", 1) for kv in a.local)
+    sources = get_sources(a.mix)
 
     import time
     t_start = time.time()
@@ -64,8 +67,8 @@ def main(argv=None):
     if a.tokenizer:
         tok_path.write_text(Path(a.tokenizer).read_text())
     else:
-        tj = T.train_tokenizer(tokenizer_sample(local, a.tokenizer_chars, a.seed), vocab_size=a.vocab_size,
-                              min_frequency=a.min_frequency)
+        tj = T.train_tokenizer(tokenizer_sample(local, a.tokenizer_chars, a.seed, sources=sources),
+                               vocab_size=a.vocab_size, min_frequency=a.min_frequency)
         problems = T.check_tokenizer(tj, a.vocab_size)
         if problems:
             raise SystemExit("tokenizer problems: " + "; ".join(problems))
@@ -77,14 +80,14 @@ def main(argv=None):
         return
 
     entries = {}
-    for src in SOURCES:
+    for src in sources:
         if a.only and src.name not in a.only:
             continue
         t_src = time.time()
         revision, it = source_texts(src, local, a.seed)
         if src.finite:
             # Small curated sources are stored grouped (e.g. Stack Exchange by site), so read
-            # them fully (~0.3 GB of text each) and shuffle, instead of a streaming buffer.
+            # them fully (~0.3-0.5 GB of text each) and shuffle, instead of a streaming buffer.
             import random
             it = list(it)
             random.Random(a.seed).shuffle(it)
@@ -100,9 +103,9 @@ def main(argv=None):
         print(f"{src.name}: train {e['train']['tokens']:,} tok / {e['train']['docs']:,} docs, "
               f"val {e['val']['tokens']:,}, {e['train_bytes_per_token']:.2f} bytes/token, "
               f"complete={e['complete']}, {time.time() - t_src:.0f}s", flush=True)
-    plan = {"total_train_tokens": a.total_train_tokens, "shares": {s.name: s.share for s in SOURCES}}
+    plan = {"mix": a.mix, "total_train_tokens": a.total_train_tokens, "shares": {s.name: s.share for s in sources}}
     m = write_manifest(out, entries, tok_sha, plan, allow_incomplete=a.allow_incomplete,
-                       finite={s.name for s in SOURCES if s.finite})
+                       finite={s.name for s in sources if s.finite})
     print(json.dumps({k: round(v["share_actual"], 4) for k, v in m["sources"].items()}))
     print(f"BUILD DONE: {m['train_tokens_total']:,} train tokens in {time.time() - t_start:.0f}s", flush=True)
 
