@@ -43,7 +43,7 @@ def run_rl(api, repo_dir, out_dir, settings=None, parent_run_dir=None, parent_hf
     out.mkdir(parents=True, exist_ok=True)
 
     if parent_run_dir:
-        parent, cfg, pm, weight_path, revision = load_local_parent(parent_run_dir, "50M", repo_dir)
+        parent, cfg, pm, weight_path, revision = load_local_parent(parent_run_dir, "98M", repo_dir)  # RL is Bloom-Chat-0.3 (98M)
     else:
         repo = parent_hf_repo or target_repo_id
         if repo != target_repo_id:
@@ -164,7 +164,7 @@ def run_from_payload(payload_json):
     import os
     from huggingface_hub import HfApi
     payload = json.loads(payload_json)
-    api = HfApi(token=os.environ["HF_TOKEN"])
+    api = HfApi(token=os.environ.get("HF_TOKEN") or None)  # no token: read public parents only; uploads need a token
     device = payload.get("device") or pick_device()
     judge, judge_info = None, None
     if payload.get("judge_model"):

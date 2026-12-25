@@ -1,10 +1,13 @@
-"""Writes the two Kaggle notebooks. Usage: python build_notebooks.py <REPO_SHA>"""
+"""Writes the three Kaggle notebooks in this folder. Usage: python build_notebooks.py [REPO_SHA]
+
+REPO_SHA must be a full 40-hex commit on main (default: the commit the committed notebooks pin).
+Re-run after editing this file so the .ipynb files stay in sync with it."""
 import json
 import sys
 from pathlib import Path
 
-SHA = sys.argv[1] if len(sys.argv) > 1 else "REPLACE_WITH_COMMIT_SHA"
-REF = "bloom-100m-pretrain"
+SHA = sys.argv[1] if len(sys.argv) > 1 else "62680fbf5618471d40734825e3f2182754f119de"
+REF = "main"
 HERE = Path(__file__).resolve().parent
 
 
@@ -20,7 +23,7 @@ def code(s):
 
 
 GET_CODE = f'''
-#@title Get the Bloom 100M code (pinned commit, cloned to /tmp so it is not part of the output)
+#@title Get the Bloom code (pinned commit on {REF}, cloned to /tmp so it is not part of the output)
 import os, subprocess, sys
 REPO = "https://github.com/InterstellarNerd8760/centauri-bloom.git"
 REPO_REF = "{REF}"
@@ -31,14 +34,18 @@ if LOCAL:
 else:
     dst = "/tmp/centauri-bloom"
     if not os.path.isdir(dst):
-        subprocess.run(["git", "clone", "--quiet", "--branch", REPO_REF, REPO, dst], check=True)
+        # Full clone (all branches) so any pinned commit on main can be checked out.
+        subprocess.run(["git", "clone", "--quiet", REPO, dst], check=True)
+    have = subprocess.run(["git", "-C", dst, "cat-file", "-e", REPO_SHA + "^{{commit}}"], capture_output=True).returncode == 0
+    if not have:
+        subprocess.run(["git", "-C", dst, "fetch", "--quiet", "origin"], check=True)
     subprocess.run(["git", "-C", dst, "checkout", "--quiet", REPO_SHA], check=True)
     head = subprocess.run(["git", "-C", dst, "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
     assert head == REPO_SHA, f"checked out {{head}}, expected {{REPO_SHA}}"
     CODE = dst + "/bloom-100m"
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "tokenizers>=0.19", "safetensors", "huggingface_hub", "pyarrow"], check=True)
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "tokenizers>=0.19,<1", "safetensors", "huggingface_hub", "pyarrow", "datasets"], check=True)
 sys.path.insert(0, CODE)
-print("code:", CODE)
+print("code:", CODE, "| commit", REPO_SHA)
 '''
 
 RUN_HELPER = '''
@@ -52,6 +59,15 @@ def run(cmd, env=None, cwd=None):
     for line in p.stdout:
         print(line, end="", flush=True); out.append(line)
     return p.wait(), "".join(out)
+
+import os
+def model_config(model_size):
+    """0.3 lives in bloom-100m/configs; 0.4 lives in the repo-root configs folder."""
+    if model_size == "0.3":
+        return os.path.join(CODE, "configs", "bloom-0.3-100m.json")
+    if model_size == "0.4":
+        return os.path.join(os.path.dirname(CODE), "configs", "bloom-0.4-200m.json")
+    raise ValueError("MODEL_SIZE must be 0.3 or 0.4")
 '''
 
 shards = {
@@ -68,7 +84,8 @@ shards = {
 Trains the 16,384-token digit-split tokenizer, then reads the pretraining mix straight from public HF parquet files and writes about 2B tokens of uint16 shards, a manifest with sha256 hashes, and a dataset README to `/kaggle/working/bloom-100m-shards/`.
 
 **Kaggle settings:** Accelerator **None (CPU)** · Internet **On** · Secrets **none** (every source is public) · Persistence: off.
-**After it finishes:** Save Version (Save & Run All). Then, from the notebook's Output tab, choose **New Dataset**, name it `bloom-100m-shards` and make it **Private**, which gives `westonrosch/bloom-100m-shards`.
+**Mix:** set `MIX = "s4"` (the original Bloom-Text-0.3 mix) or `MIX = "s5"` (the Bloom 0.4 mix: adds filtered Wikipedia and YouTube-Commons) in the settings cell. To reuse an existing tokenizer instead of training a new one, set `TOKENIZER` to the path of a `tokenizer.json` (for example one in an attached shard dataset).
+**After it finishes:** Save Version (Save & Run All). Then, from the notebook's Output tab, choose **New Dataset**, give it a name (for example `bloom-100m-shards`) and attach that dataset to the pretraining notebook. Outside Kaggle, run the cells locally; output goes to `./bloom-100m-shards`.
 **Expected:** about 4.1 GB of output. The box measured 150M tokens in 113 s on 8 cores, so on Kaggle's 4 cores this is an estimate of about 45 min–2 h, well inside the 12 h CPU limit. Read the last lines starting `SHARDS OK` / `NEXT`.
 Jaron's instruction data is **not** used here; it only goes into SFT later.
 '''),
@@ -76,16 +93,19 @@ Jaron's instruction data is **not** used here; it only goes into SFT later.
 #@title Settings
 import os
 BOX_TEST = os.environ.get("BLOOM100M_BOX_TEST") == "1"   # tiny run on the box; False on Kaggle
+MIX = "s4"                  # "s4" = original Bloom-Text-0.3 mix; "s5" = Bloom 0.4 mix (filtered Wikipedia + YouTube-Commons)
+TOKENIZER = ""              # optional path to an existing tokenizer.json to reuse; blank = train a new tokenizer
 TOTAL_TRAIN_TOKENS = 2.0e9
 TOKENIZER_CHARS = 400e6
 VAL_TOKENS = 1.0e6          # per source
 SEED = 1003
-OUT = "/kaggle/working/bloom-100m-shards"
+OUT = "/kaggle/working/bloom-100m-shards" if os.path.isdir("/kaggle/working") else os.path.abspath("bloom-100m-shards")
 TMP = "/tmp/bloom100m-dl"
+assert MIX in ("s4", "s5"), "MIX must be s4 or s5"
 if BOX_TEST:
     TOTAL_TRAIN_TOKENS, TOKENIZER_CHARS, VAL_TOKENS = 2.0e7, 4.0e7, 2.0e5
     OUT = os.environ["BLOOM100M_BOX_OUT"]
-print(dict(TOTAL_TRAIN_TOKENS=TOTAL_TRAIN_TOKENS, TOKENIZER_CHARS=TOKENIZER_CHARS, OUT=OUT, BOX_TEST=BOX_TEST))
+print(dict(MIX=MIX, TOKENIZER=TOKENIZER or "(train new)", TOTAL_TRAIN_TOKENS=TOTAL_TRAIN_TOKENS, TOKENIZER_CHARS=TOKENIZER_CHARS, OUT=OUT, BOX_TEST=BOX_TEST))
 '''),
         code('''
 #@title Machine check (CPU, RAM, disk)
@@ -107,10 +127,12 @@ assert shutil.disk_usage("/tmp").free / 2**30 > need_gb, f"need about {need_gb:.
 #@title Build tokenizer + shards (the long step)
 import time
 t0 = time.time()
-rc, log = run([sys.executable, "-u", "-m", "bloom100m.build_data", "--out", OUT,
-               "--tokenizer-chars", str(TOKENIZER_CHARS), "--total-train-tokens", str(TOTAL_TRAIN_TOKENS),
-               "--val-tokens", str(VAL_TOKENS), "--seed", str(SEED)],
-              env={"TMPDIR": "/tmp"})
+cmd = [sys.executable, "-u", "-m", "bloom100m.build_data", "--out", OUT, "--mix", MIX,
+       "--tokenizer-chars", str(TOKENIZER_CHARS), "--total-train-tokens", str(TOTAL_TRAIN_TOKENS),
+       "--val-tokens", str(VAL_TOKENS), "--seed", str(SEED)]
+if TOKENIZER:
+    cmd += ["--tokenizer", TOKENIZER]
+rc, log = run(cmd, env={"TMPDIR": "/tmp"})
 assert rc == 0, "build failed: read the error above"
 print(f"build took {(time.time() - t0) / 60:.1f} min")
 '''),
@@ -118,7 +140,7 @@ print(f"build took {(time.time() - t0) / 60:.1f} min")
 #@title Verify hashes, write the dataset README, final lines
 import json, pathlib, hashlib
 from bloom100m.shards import verify_files
-from bloom100m.sources import SOURCES
+from bloom100m.sources import get_sources
 out = pathlib.Path(OUT)
 m = json.loads((out / "manifest.json").read_text())
 verify_files(out, m)
@@ -127,20 +149,20 @@ assert tok_sha == m["tokenizer_sha256"]
 files = [p for p in out.rglob("*") if p.is_file()]
 size = sum(p.stat().st_size for p in files)
 rows = []
-for s in SOURCES:
+for s in get_sources(m.get("plan", {}).get("mix", MIX)):
     e = m["sources"][s.name]
     rows.append(f"| {s.name} | {s.repo or 'generated'} | {s.license} | {e['train']['tokens']:,} | {e['share_actual']:.3f} | {e['train_bytes_per_token']:.2f} |")
     print(f"{s.name:14s} train {e['train']['tokens']:>13,} tok  share {e['share_actual']:.3f}  val {e['val']['tokens']:>9,}  {e['train_bytes_per_token']:.2f} B/tok  revision {str(e.get('revision'))[:12]}")
 (out / "README.md").write_text("\\n".join([
-    "# bloom-100m-shards (private)",
-    "Pretraining shards for Bloom 100M (Centauri Bloom). uint16 token ids, documents end with <|endoftext|> (id 0).",
+    "# bloom-100m-shards",
+    f"Pretraining shards for Centauri Bloom (mix {m.get('plan', {}).get('mix', MIX)}). uint16 token ids, documents end with <|endoftext|> (id 0).",
     f"Tokenizer sha256 {tok_sha}. Manifest has per-file sha256, source revisions and licenses.",
     "", "| source | HF dataset | license | train tokens | share | bytes/token |", "|---|---|---|---|---|---|", *rows, "",
-    "Wikipedia (GoodWiki) and Stack Exchange text is CC BY-SA 4.0, credited to their contributors.",
+    "Wikipedia (GoodWiki or filtered Wikipedia) and Stack Exchange text is CC BY-SA 4.0, credited to their contributors.",
 ]))
-print(f"SHARDS OK: {m['train_tokens_total']:,} train tokens | {len(files)} files | {size / 2**30:.2f} GB | tokenizer sha256 {tok_sha}")
+print(f"SHARDS OK: mix {m.get('plan', {}).get('mix', MIX)} | {m['train_tokens_total']:,} train tokens | {len(files)} files | {size / 2**30:.2f} GB | tokenizer sha256 {tok_sha}")
 print(f"MANIFEST sha256 {hashlib.sha256((out / 'manifest.json').read_bytes()).hexdigest()}")
-print("NEXT: Save Version, then Output tab > New Dataset > name 'bloom-100m-shards', Private (westonrosch/bloom-100m-shards)")
+print("NEXT: Save Version, then Output tab > New Dataset > choose a name (e.g. bloom-100m-shards); attach that dataset to bloom-100m-pretrain")
 '''),
     ],
 }
@@ -157,9 +179,9 @@ speed = {
         md('''
 # Bloom 100M: 30-minute T4×2 speed test (uploads nothing)
 Runs the real 98.4M model (fp16 AMP, AdamW, 1024 context, 65,536 tokens per optimizer step) for a few minutes on **1 T4**, then on **2 T4s with DDP** (`torchrun`). It prints tokens/s, peak memory and loss sanity checks, then checks fp16 checkpoint save and resume on the GPU.
-If the private dataset `bloom-100m-shards` is attached it uses that; otherwise it builds a small shard sample from HF first (about 3–5 min).
+If a shard dataset (for example `bloom-100m-shards`) is attached it uses that; otherwise it builds a small shard sample from HF first (about 3–5 min).
 
-**Kaggle settings:** Accelerator **GPU T4 x2** · Internet **On** · Secrets **none** · optional input: dataset `westonrosch/bloom-100m-shards`.
+**Kaggle settings:** Accelerator **GPU T4 x2** · Internet **On** · Secrets **none** · optional input: any shard dataset built by the shard builder. Set `MODEL_SIZE` to `0.3` (98.4M) or `0.4` (197.7M).
 **Expected run time:** about 20–30 min (estimate).
 **Read the final lines:** `SPEEDTEST 1xT4`, `SPEEDTEST 2xT4 DDP`, `LOSS SANITY ...`, `SCALING`, `ESTIMATE ...`, `RESUME CHECK`, `SPEEDTEST DONE`.
 '''),
@@ -171,9 +193,12 @@ STEPS = 60                  # per run; timing starts after 5 warmup steps
 MAX_SECONDS = 300           # cap per run (timed part)
 MICRO_BATCH = 8             # per GPU; falls back to 4 on out-of-memory
 GLOBAL_SEQS = 64            # 64 x 1024 = 65,536 tokens per optimizer step, same for 1 and 2 GPUs
-attached = [p for p in glob.glob("/kaggle/input/*/manifest.json") + glob.glob("/kaggle/input/*/*/manifest.json")]
-SHARDS = os.path.dirname(attached[0]) if attached else "/tmp/bloom100m-speed-shards"
-CONFIG = None               # None = configs/bloom-0.3-100m.json
+INPUT_ROOT = "/kaggle/input"
+attached = [p for p in glob.glob(os.path.join(INPUT_ROOT, "**", "manifest.json"), recursive=True)
+            if os.path.isfile(os.path.join(os.path.dirname(p), "tokenizer.json"))]
+SHARDS = os.path.dirname(sorted(attached)[0]) if attached else "/tmp/bloom100m-speed-shards"
+MODEL_SIZE = "0.3"          # "0.3" = 98.4M (bloom-100m/configs/bloom-0.3-100m.json); "0.4" = 197.7M (configs/bloom-0.4-200m.json at the repo root)
+CONFIG = None               # set after the code is downloaded; None = the MODEL_SIZE config
 if BOX_TEST:
     STEPS, MAX_SECONDS, MICRO_BATCH, GLOBAL_SEQS = 12, 60, 2, 8
     SHARDS = os.environ["BLOOM100M_BOX_OUT"]
@@ -196,7 +221,7 @@ if not BOX_TEST:
 #@title Shard sample (only if the dataset is not attached)
 import os, sys
 if not os.path.isfile(os.path.join(SHARDS, "manifest.json")):
-    rc, _ = run([sys.executable, "-u", "-m", "bloom100m.build_data", "--out", SHARDS,
+    rc, _ = run([sys.executable, "-u", "-m", "bloom100m.build_data", "--out", SHARDS, "--mix", "s4",
                  "--tokenizer-chars", "3e7", "--total-train-tokens", "8e7", "--val-tokens", "2e5",
                  "--only", "fineweb-edu", "--only", "finemath", "--only", "arithmetic", "--only", "tinystories",
                  "--shard-tokens", "20000000"])
@@ -209,6 +234,9 @@ import os, sys
 REPORT = "/tmp/bloom100m-speedtest.jsonl"
 if os.path.exists(REPORT): os.remove(REPORT)
 TOK = os.path.join(SHARDS, "tokenizer.json")
+if CONFIG is None:
+    CONFIG = model_config(MODEL_SIZE)
+print("config:", CONFIG)
 def flags(mb, label):
     f = ["--data", SHARDS, "--tokenizer", TOK, "--micro-batch", str(mb), "--global-seqs", str(GLOBAL_SEQS),
          "--steps", str(STEPS), "--max-seconds", str(MAX_SECONDS), "--report", REPORT, "--label", label]
@@ -238,7 +266,7 @@ import json, os, shutil, sys
 RUN = "/tmp/bloom100m-resume-check"
 shutil.rmtree(RUN, ignore_errors=True)
 mb = mb1
-base = [sys.executable, "-u", "-m", "bloom100m.train", "--config", CONFIG or os.path.join(CODE, "configs/bloom-0.3-100m.json"),
+base = [sys.executable, "-u", "-m", "bloom100m.train", "--config", CONFIG,
         "--tokenizer", TOK, "--data", SHARDS, "--out", RUN, "--total-tokens", str(4 * mb * 1024 if not BOX_TEST else 4 * mb * 32),
         "--micro-batch", str(mb), "--grad-accum", "1", "--warmup-steps", "2", "--eval-every-steps", "1000",
         "--eval-windows", "4", "--log-every", "1", "--ckpt-every-steps", "1000"]
@@ -274,22 +302,22 @@ pretrain = {
         "language_info": {"name": "python", "version": "3.11"},
         "kaggle_suggested_title": "bloom-100m-pretrain",
         "kaggle": {"accelerator": "nvidiaTeslaT4", "isInternetEnabled": True, "isGpuEnabled": True,
-                   "dataSources": [{"sourceType": "datasetVersion", "datasetSlug": "bloom-100m-shards",
-                                    "ownerSlug": "westonrosch"}]},
+                   "dataSources": []},
     },
     "nbformat": 4, "nbformat_minor": 5,
     "cells": [
         md('''
-# Bloom 100M (Bloom-Text-0.3): pretraining session
+# Bloom pretraining session (Bloom-Text-0.3 98.4M, or Bloom 0.4 197.7M)
 Trains the 98.4M Bloom from scratch on both T4s (DDP, fp16), 65,536 tokens per step, one warmup-stable-decay schedule over 2.0B tokens (30,518 steps). It stops on its own after about **11 h of training** (and always by 11.5 h after the notebook starts). It checkpoints every 30 min and at the end: weights, AdamW, grad scaler, global step (the LR comes from it), data cursors and every rank's RNG. Then it runs evals (val bits-per-byte per source, the locked arithmetic eval, sample text) and leaves export-ready files in `/kaggle/working/export`. **Nothing is uploaded and no secrets are needed.** Jaron's data is never read.
 
 **Kaggle settings:** Accelerator **GPU T4 x2** · Internet **On** (only to clone the pinned code) · Secrets **none** · Persistence off. Run it with **Save Version → Save & Run All (Commit)** so it runs in the background for up to 12 h.
-**Inputs:** session 1: dataset `westonrosch/bloom-100m-shards` (private). Session 2 and later: the same dataset **plus this notebook's previous version output** (Add Input → Your Work → Notebooks → `bloom-100m-pretrain`, pick the latest version), and set `SESSION = 2` below.
+**Inputs:** session 1: a shard dataset built by `bloom-100m-shard-builder.ipynb` (Add Input → Datasets; any owner, it is found automatically). Session 2 and later: the same dataset **plus this notebook's previous version output** (Add Input → Your Work → Notebooks → this notebook, pick the latest version), and set `SESSION = 2` below.
+**Options in the settings cell:** `MODEL_SIZE` = `0.3` (98.4M, `bloom-100m/configs/bloom-0.3-100m.json`) or `0.4` (197.7M, `configs/bloom-0.4-200m.json` at the repo root). `ALLOW_DATA_SWITCH = True` lets a resumed run continue on shards with a different manifest (for example a checkpoint trained on the `s4` mix continuing on `s5` shards). `TELEMETRY = True` writes local public-metric JSONL; `TELEMETRY_LIVE_GITHUB = True` also pushes `status.json` about every 30 s, but only if a GitHub token is available as the `BLOOM_TELEMETRY_GITHUB_TOKEN` environment variable or a Kaggle secret labelled `BLOOM_TELEMETRY_GITHUB_TOKEN` or `bloom-trading-metrics`. Without a token, training continues and telemetry stays local.
 **Expected run time:** about 11 h 15 min (11 h training + setup + about 5–10 min of evals and export).
 **Read the final lines:** `TRAIN ...`, `CHECKPOINT ...`, `EVAL ...`, `SAMPLE ...`, `EXPORT ...`, `NEXT ...`, `PRETRAIN SESSION <n> DONE ...`.
 '''),
         code('''
-#@title Settings  (only SESSION changes between sessions)
+#@title Settings  (SESSION changes between sessions; the options below are optional)
 import os, time
 T0 = time.time()                 # notebook start; the hard stop is measured from here
 SESSION = 1                      # 1 = start from scratch; 2, 3, ... = resume from the attached previous output
@@ -299,8 +327,21 @@ TOTAL_TOKENS = 2.0e9             # whole run, all sessions (can only be raised b
 MICRO_BATCH, GRAD_ACCUM, NPROC = 8, 4, 2      # 8 x 4 x 2 GPUs x 1024 = 65,536 tokens per step
 PEAK_LR, WARMUP_STEPS, SEED = 6e-4, 1000, 1003
 CKPT_EVERY_S, EVAL_EVERY_STEPS = 1800, 1000
-EXPECT = {"tokenizer": ("5f378a4a", "5f29"), "manifest": ("341176b1", "671f")}   # sha256 prefix/suffix of the v1 shards
+EXPECT = {"tokenizer": ("5f378a4a", "5f29"), "manifest": ("341176b1", "671f")}   # sha256 prefix/suffix of the original v1 shards
+REQUIRE_EXPECTED_HASHES = False  # True = stop unless the attached shards are exactly the original v1 shards; shard files are always checked against the manifest
+MODEL_SIZE = "0.3"               # "0.3" = 98.4M (bloom-100m/configs/bloom-0.3-100m.json); "0.4" = 197.7M (configs/bloom-0.4-200m.json at the repo root)
+CONFIG_PATH = ""                 # optional explicit config path; blank = the MODEL_SIZE config
+SHARD_DATASET = ""               # optional folder name of your shard dataset under the input root; blank = auto-discover
+ALLOW_DATA_SWITCH = False        # True = resume onto shards with a different manifest (e.g. s4 checkpoint -> s5 shards)
+TELEMETRY = False                # True = write local public-metric telemetry JSONL (no network)
+TELEMETRY_LIVE_GITHUB = False    # True = also push status.json about every 30 s (needs a GitHub token; skipped if none)
+TELEMETRY_GITHUB_REPO = "InterstellarNerd8760/centauri-bloom"   # repo that receives status.json on the training-telemetry branch
+TELEMETRY_MODEL = ""             # blank = Bloom-Text-0.3 or Bloom-Text-0.4 from MODEL_SIZE
+TELEMETRY_LINEAGE = "bloom-pretrain"
 INPUT_ROOT, WORK, CONFIG, DEVICE_FLAGS, MAX_STEPS = "/kaggle/input", "/kaggle/working", None, [], None
+if not os.path.isdir("/kaggle/working") and not os.environ.get("BLOOM100M_BOX_TEST"):
+    INPUT_ROOT = os.environ.get("BLOOM100M_INPUT", os.path.abspath("input"))     # local run: put shard/checkpoint folders here
+    WORK = os.environ.get("BLOOM100M_WORK", os.path.abspath("bloom-work"))
 BOX_TEST = os.environ.get("BLOOM100M_BOX_TEST") == "1"     # tiny CPU run on the box; False on Kaggle
 if BOX_TEST:
     INPUT_ROOT, WORK = os.environ["BLOOM100M_BOX_INPUT"], os.environ["BLOOM100M_BOX_WORK"]
@@ -309,8 +350,12 @@ if BOX_TEST:
     MAX_STEPS = int(os.environ.get("BLOOM100M_BOX_MAX_STEPS", "6"))
     TOTAL_TOKENS, MICRO_BATCH, GRAD_ACCUM, WARMUP_STEPS, EVAL_EVERY_STEPS = 10 * 8 * 32, 2, 2, 2, 4
     EXPECT = None
+assert MODEL_SIZE in ("0.3", "0.4"), "MODEL_SIZE must be 0.3 or 0.4"
+if CONFIG_PATH:
+    CONFIG = CONFIG_PATH
 RUN, EXPORT = os.path.join(WORK, "run"), os.path.join(WORK, "export")
-print(dict(SESSION=SESSION, TRAIN_HOURS=TRAIN_HOURS, HARD_STOP_HOURS=HARD_STOP_HOURS, TOTAL_TOKENS=TOTAL_TOKENS,
+print(dict(SESSION=SESSION, MODEL_SIZE=MODEL_SIZE, ALLOW_DATA_SWITCH=ALLOW_DATA_SWITCH, TELEMETRY=TELEMETRY,
+           TRAIN_HOURS=TRAIN_HOURS, HARD_STOP_HOURS=HARD_STOP_HOURS, TOTAL_TOKENS=TOTAL_TOKENS,
            tokens_per_step=MICRO_BATCH * GRAD_ACCUM * NPROC * 1024, BOX_TEST=BOX_TEST))
 '''),
         code('''
@@ -336,16 +381,27 @@ def find(pattern):
     return sorted(set(glob.glob(os.path.join(INPUT_ROOT, "**", pattern), recursive=True)))
 mans = [m for m in find("manifest.json") if os.path.isfile(os.path.join(os.path.dirname(m), "tokenizer.json"))
         and "sources" in json.load(open(m))]
-assert mans, "Attach the dataset westonrosch/bloom-100m-shards (Add Input)"
+if SHARD_DATASET:
+    mans = [m for m in mans if SHARD_DATASET in os.path.relpath(m, INPUT_ROOT).split(os.sep)]
+assert mans, ("No shard dataset found under " + INPUT_ROOT + (f" named {SHARD_DATASET}" if SHARD_DATASET else "")
+              + ". Attach the shard dataset built by bloom-100m-shard-builder (Add Input), or set SHARD_DATASET to its folder name.")
+if len(mans) > 1:
+    print("several shard datasets found; using the first. Set SHARD_DATASET to pick one:", [os.path.dirname(m) for m in mans])
 SHARDS = os.path.dirname(mans[0]); TOK = os.path.join(SHARDS, "tokenizer.json")
-CONFIG = CONFIG or os.path.join(CODE, "configs", "bloom-0.3-100m.json")
+CONFIG = CONFIG or model_config(MODEL_SIZE)
+assert os.path.isfile(CONFIG), f"config not found: {CONFIG}"
+print("config:", CONFIG)
 tok_sha, man_sha = sha(TOK), sha(os.path.join(SHARDS, "manifest.json"))
 print("shards:", SHARDS, "| tokenizer", tok_sha[:12], "| manifest", man_sha[:12])
 if EXPECT:
-    for name, h in (("tokenizer", tok_sha), ("manifest", man_sha)):
-        assert h.startswith(EXPECT[name][0]) and h.endswith(EXPECT[name][1]), f"unexpected {name} sha256 {h}"
-    from bloom100m.shards import verify_files
-    t = time.time(); verify_files(SHARDS); print(f"all shard hashes OK ({time.time() - t:.0f}s)")
+    same = all(h.startswith(EXPECT[name][0]) and h.endswith(EXPECT[name][1])
+               for name, h in (("tokenizer", tok_sha), ("manifest", man_sha)))
+    if not same:
+        msg = "attached shards differ from the original v1 shards (fine for rebuilt or s5 shards)"
+        assert not REQUIRE_EXPECTED_HASHES, msg
+        print("note:", msg)
+from bloom100m.shards import verify_files
+t = time.time(); verify_files(SHARDS); print(f"all shard hashes OK ({time.time() - t:.0f}s)")
 
 prev = []
 for p in find("latest.json"):
@@ -379,6 +435,25 @@ else:
 import os, sys, time
 os.makedirs(RUN, exist_ok=True)
 LOG = os.path.join(RUN, f"train-session-{SESSION}.log")
+def live_telemetry_token():
+    """Make a GitHub token available as BLOOM_TELEMETRY_GITHUB_TOKEN, if there is one. Never prints it."""
+    if os.environ.get("BLOOM_TELEMETRY_GITHUB_TOKEN", "").strip():
+        return True
+    try:
+        from kaggle_secrets import UserSecretsClient
+        client = UserSecretsClient()
+    except Exception:
+        client = None
+    for label in ("BLOOM_TELEMETRY_GITHUB_TOKEN", "bloom-trading-metrics"):
+        try:
+            value = client.get_secret(label) if client else None
+        except Exception:
+            value = None
+        if value and value.strip():
+            os.environ["BLOOM_TELEMETRY_GITHUB_TOKEN"] = value.strip()
+            return True
+    print("live telemetry: no GitHub token found; telemetry stays local")
+    return False
 def train_cmd(mb, accum, resume):
     c = [sys.executable, "-m", "torch.distributed.run", "--nproc_per_node", str(NPROC), "--master_port", "29561",
          "-m", "bloom100m.train", "--config", CONFIG, "--tokenizer", TOK, "--data", SHARDS, "--out", RUN,
@@ -389,6 +464,14 @@ def train_cmd(mb, accum, resume):
          "--eval-windows", "64", "--log-every", "50", "--keep-checkpoints", "2"]
     if resume:
         c += ["--resume", resume]
+        if ALLOW_DATA_SWITCH:
+            c += ["--allow-data-switch"]
+    if TELEMETRY:
+        c += ["--telemetry", "--telemetry-model", TELEMETRY_MODEL or ("Bloom-Text-0.4" if MODEL_SIZE == "0.4" else "Bloom-Text-0.3"),
+              "--telemetry-lineage", TELEMETRY_LINEAGE, "--telemetry-session", f"kaggle-session-{SESSION}",
+              "--telemetry-dataset-stage", "pretrain", "--telemetry-git-revision", REPO_SHA]
+        if TELEMETRY_LIVE_GITHUB and live_telemetry_token():
+            c += ["--telemetry-github-repo", TELEMETRY_GITHUB_REPO, "--telemetry-push-interval-s", "30"]
     if MAX_STEPS:
         c += ["--max-steps-this-session", str(MAX_STEPS), "--log-every", "1"]
     return c
