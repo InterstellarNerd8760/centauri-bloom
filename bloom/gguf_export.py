@@ -4,12 +4,14 @@ Never modify the source weights, tokenizer, or config. Full F32 avoids
 quantization loss; inference engines may still differ numerically.
 """
 import argparse
+from dataclasses import fields
 import json
 from pathlib import Path
 
 from bloom.notebook_workflow import sha256
 
 GGUF_NAME = "bloom-f32.gguf"
+DEFAULT_MODEL_NAME = "Centauri Bloom Text 0.1"
 
 
 def tensor_mapping(cfg):
@@ -84,8 +86,11 @@ def export_gguf(weights, config, tokenizer, output, metrics):
     from bloom.model import Bloom, Config
     from bloom.checkpoint import config_hash, load_weights
 
-    cfg = Config(**json.loads(Path(config).read_text()))
-    if config_hash(cfg) != metrics["config_sha256"]:
+    # Configs may carry non-architecture keys (e.g. `notes`); same filter as trainer.load_model_config.
+    arch = {f.name for f in fields(Config)}
+    cfg = Config(**{k: v for k, v in json.loads(Path(config).read_text()).items() if k in arch})
+    # bloom/ checkpoints record config_hash(cfg); the bloom-100m track records the SHA-256 of the config file.
+    if metrics["config_sha256"] not in (config_hash(cfg), sha256(config)):
         raise ValueError("Config hash mismatch")
     state = load_weights(weights, metrics["weights_sha256"], Bloom(cfg).state_dict())
     mapping = tensor_mapping(cfg)
@@ -98,7 +103,7 @@ def export_gguf(weights, config, tokenizer, output, metrics):
     tmp = output.with_name(output.name + ".tmp")
     try:
         writer = gguf.GGUFWriter(tmp, "gpt2")
-        writer.add_name("Centauri Bloom Text 0.1")
+        writer.add_name(metrics.get("model") or DEFAULT_MODEL_NAME)
         writer.add_file_type(0)  # ALL_F32
         writer.add_context_length(cfg.context)
         writer.add_embedding_length(cfg.width)
@@ -147,26 +152,29 @@ def export_candidate(out_dir, steps, metrics):
                        out / "tokenizer.json", out / GGUF_NAME, metrics)
 
 
-def submit_current(api, repo, out_dir):
-    """Export the current merged revision without training; submit only GGUF."""
+def submit_current(api, repo, out_dir, revision="main"):
+    """Export a revision (default main, or e.g. refs/pr/8) without training; submit only GGUF.
+
+    The GGUF goes in a PR against main, or onto the named revision when that is not main.
+    """
     from huggingface_hub import snapshot_download, CommitOperationAdd
-    revision = api.model_info(repo).sha
-    if not revision:
+    pinned = api.model_info(repo, revision=revision).sha
+    if not pinned:
         raise RuntimeError("Cannot pin current model revision")
-    source = Path(snapshot_download(repo, revision=revision, token=api.token,
+    source = Path(snapshot_download(repo, revision=pinned, token=api.token,
                   allow_patterns=["model.safetensors", "config.json", "tokenizer.json", "metrics.json"]))
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     metrics = json.loads((source / "metrics.json").read_text())
     artifact = export_gguf(source / "model.safetensors", source / "config.json",
                            source / "tokenizer.json", out / GGUF_NAME, metrics)
-    if api.model_info(repo).sha != revision:
-        raise RuntimeError("Main changed; export again from the new revision.")
-    result = api.create_commit(repo_id=repo, revision="main", parent_commit=revision,
-        create_pr=True, operations=[CommitOperationAdd(path_in_repo=GGUF_NAME,
+    if api.model_info(repo, revision=revision).sha != pinned:
+        raise RuntimeError("%s changed; export again from the new revision." % revision)
+    result = api.create_commit(repo_id=repo, revision=revision, parent_commit=pinned,
+        create_pr=revision == "main", operations=[CommitOperationAdd(path_in_repo=GGUF_NAME,
                                                       path_or_fileobj=str(artifact))],
-        commit_message=f"Add experimental F32 GGUF for {revision[:12]}")
-    print("GGUF-only PR:", result.pr_url)
+        commit_message=f"Add experimental F32 GGUF for {pinned[:12]}")
+    print("GGUF-only PR:", result.pr_url or result.commit_url)
     return result
 
 
@@ -175,8 +183,9 @@ if __name__ == "__main__":
     parser.add_argument("--current", action="store_true", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--repo", default="Centauri-Bloom/Bloom-Text-0.1")
+    parser.add_argument("--revision", default="main", help="revision to export, e.g. refs/pr/8")
     args = parser.parse_args()
     from huggingface_hub import HfApi
     api = HfApi()
     api.whoami()
-    submit_current(api, args.repo, args.output)
+    submit_current(api, args.repo, args.output, args.revision)
