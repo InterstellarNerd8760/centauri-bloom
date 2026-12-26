@@ -12,9 +12,9 @@ The session 5 notebook used a prebuilt mixture from a private Kaggle input (vers
 
 The following workflow describes a different, proposed run, not the existing session 5 candidate. To test the proposed recipe:
 
-1. [`notebooks/bloom-post-sft.ipynb`](../notebooks/bloom-post-sft.ipynb): supervised fine-tune from the newest pretrain PR on the Instruct mix v2. Opens a new PR on `Bloom-Chat-0.3`.
+1. [`training/post-training/sft/bloom-post-sft.ipynb`](../training/post-training/sft/bloom-post-sft.ipynb): supervised fine-tune from the newest pretrain PR on the Instruct mix v2. Opens a new PR on `Bloom-Chat-0.3`.
 2. Review and merge that PR (or point the next step at the PR directly).
-3. [`notebooks/bloom-post-rl.ipynb`](../notebooks/bloom-post-rl.ipynb): response-level RL (GRPO or best-of-n) from the SFT candidate. Opens another new PR only if it beats its parent on held-out checks.
+3. [`training/post-training/rl/bloom-post-rl.ipynb`](../training/post-training/rl/bloom-post-rl.ipynb): response-level RL (GRPO or best-of-n) from the SFT candidate. Opens another new PR only if it beats its parent on held-out checks.
 
 Fine-tuning first, RL second: RL needs a model that already knows the `User: ...\nAssistant:` format and gets some answers right, otherwise nearly every sampled answer earns the same reward and nothing is learned.
 

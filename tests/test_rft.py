@@ -181,7 +181,7 @@ def test_rft_rejects_text_checkpoint_parent(tmp_path):
 
 
 def test_notebook_stage_defaults_and_payload():
-    notebook = json.loads(Path("notebooks/bloom-trainer.ipynb").read_text())
+    notebook = json.loads(Path("training/legacy/bloom-trainer.ipynb").read_text())
     code = ["".join(c["source"]) for c in notebook["cells"] if c["cell_type"] == "code"]
     assert len(code) == 5
     for s in code:

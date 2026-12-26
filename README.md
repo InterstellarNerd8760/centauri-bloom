@@ -12,7 +12,7 @@ Original project code and documentation are licensed under [Apache License 2.0](
 
 ## Status
 
-Bloom Text 0.3 (98.4M parameters) and its instruction-tuned variants remain the current public model family. Bloom Text 0.4 is a new **197,655,552-parameter** from-scratch pretraining run. Its 100M and 200M token-exposure checkpoints are saved privately; Session 3 is targeting 500M cumulative exposures. Follow the [training monitor](https://westonrosch.com/projects/centauri-bloom/training/) for verified progress and the [readiness checklist](docs/200m-readiness.md) for release gates. The 4B exposure horizon is provisional. No 0.4 weights or Chat release have been published, and there is no live distributed training network.
+Bloom Text 0.3 (98.4M parameters) and its instruction-tuned variants remain the current public chat family. Bloom Text 0.4 is a **197,655,552-parameter** from-scratch pretraining run on a 4B-token schedule (61,036 steps); its latest public checkpoint is **Session 5 (step 22,888, 1.50B token exposures, val 0.9346 bpb)** on [Centauri-Bloom/Bloom-Text-0.4](https://huggingface.co/Centauri-Bloom/Bloom-Text-0.4). Follow the [training monitor](https://westonrosch.com/projects/centauri-bloom/training/) for live progress and the [readiness checklist](docs/200m-readiness.md) for release gates. No 0.4 Chat release has been published yet, and there is no live distributed training network.
 
 ## Model lineage and rebuilding
 
@@ -21,7 +21,7 @@ Bloom Text 0.3 (98.4M parameters) and its instruction-tuned variants remain the 
 | 0.1 | [Text 0.1](https://huggingface.co/Centauri-Bloom/Bloom-Text-0.1), 13,989,888 parameters in the initial checkpoint | Historical continuation experiments |
 | 0.2 | [Text 0.2](https://huggingface.co/Centauri-Bloom/Bloom-Text-0.2), ~50M parameters | [Chat 0.2](https://huggingface.co/Centauri-Bloom/Bloom-Chat-0.2) |
 | 0.3 | [Text 0.3, session 5](https://huggingface.co/Centauri-Bloom/Bloom-Text-0.3/discussions/8) (`refs/pr/8`), 98,425,344 parameters | [Chat 0.3, session 5](https://huggingface.co/Centauri-Bloom/Bloom-Text-0.3/discussions/9) (`refs/pr/9` on the same Hugging Face repo) |
-| 0.4 | [Text 0.4 pretraining in progress](https://westonrosch.com/projects/centauri-bloom/training/), 197,655,552 parameters; no public weights yet | Planned after base pretraining and evaluation |
+| 0.4 | [Text 0.4, session 5](https://huggingface.co/Centauri-Bloom/Bloom-Text-0.4) (step 22,888 / 1.50B exposures), 197,655,552 parameters | Planned after base pretraining and evaluation |
 
 Text is the pretrained base. Chat fine-tunes it to answer instructions without changing its parameter count. A session is a training checkpoint within a generation; it is not a new architecture.
 
@@ -52,7 +52,7 @@ See [open issues](https://github.com/InterstellarNerd8760/centauri-bloom/issues)
 **Choose the workflow before launching a notebook.** The [training paths guide](docs/training-paths.md) explains the current 0.4 corpus-to-training pipeline, Chat fine-tuning, math data, and the older model workflows. The [training workspace](training/README.md) lists the runnable notebooks by workflow.
 
 - **Build the expanded 0.4 corpus:** open [the shard-builder notebook](training/pretraining/kaggle/bloom-100m-shard-builder.ipynb), set `MIX = "s5"`, and save the generated tokenizer, shards, and manifest as a Kaggle Dataset. This mix includes filtered English Wikipedia and YouTube-Commons transcripts, alongside FineWeb-Edu, Cosmopedia, FineMath, Stack Exchange, generated arithmetic, and TinyStories.
-- **Pretrain Text 0.3/0.4:** use [the Kaggle pretraining notebook](training/pretraining/kaggle/bloom-100m-pretrain.ipynb), attach the intended shard dataset and prior session output, and select the correct model size. Coordinate with the maintainer and check the [live training monitor](https://westonrosch.com/projects/centauri-bloom/training/) before starting or resuming a 0.4 session.
+- **Train or resume Bloom (primary contributor entrypoint):** open [the universal Kaggle session notebook](notebooks/train.ipynb) (`notebooks/train.ipynb`). Configure your model (`0.4`, `0.3`, or custom), session mode (auto-resume latest Hugging Face checkpoint, specific session/step, or from scratch), duration, shard dataset/data-switch policy, tokens, live telemetry, and explicit authorization right in Cell 1. It streams live telemetry to [the training monitor](https://westonrosch.com/projects/centauri-bloom/training/) when enabled and opens a Hugging Face pull request when finished. Coordinate with the maintainer before starting or resuming an active 0.4 session. (For historical single-session notebooks, see [bloom-100m-pretrain.ipynb](training/pretraining/kaggle/bloom-100m-pretrain.ipynb) and [bloom-200m-04-s6-resume.ipynb](training/pretraining/kaggle/bloom-200m-04-s6-resume.ipynb).)
 - **Fine-tune Chat 0.3:** use [post-SFT](training/post-training/sft/bloom-post-sft.ipynb), then optionally [post-RL](training/post-training/rl/bloom-post-rl.ipynb). The SFT instruction mixture includes GSM8K training examples; it is not a separate math-only notebook.
 - **Train/continue 0.1 or 0.2:** use the [unified trainer](training/legacy/bloom-trainer.ipynb). It does not train the 0.3/0.4 architectures.
 
@@ -94,6 +94,7 @@ cd centauri-bloom
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -e '.[test]'
+python -m pip install -r bloom-100m/requirements.txt   # required for 0.3/0.4 pretraining, shards, and bloom-100m tests
 python -m pytest
 python -m bloom.smoke
 ```

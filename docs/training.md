@@ -1,12 +1,11 @@
 # Train Bloom
 
-This page documents the original CPU baseline workflow for the 118,528-parameter research model. For later generations, see the [notebook index](../notebooks/README.md):
+This page documents the original CPU baseline workflow for the 118,528-parameter research model. For later generations, see the [training workspace index](../training/README.md):
 
-- **0.1 (about 14M) and 0.2 (50M):** the [unified trainer](unified-training.md) (`notebooks/bloom-trainer.ipynb`).
-- **0.3 (98.4M):** the Kaggle notebooks in [`bloom-100m/kaggle/`](../bloom-100m/kaggle/bloom-100m-pretrain.ipynb) for pretraining, and the [post-training notebooks](post-training.md) for SFT and RL.
-- **Text 0.4 (197,655,552 parameters):** pretraining is in progress on Kaggle; its exact runnable recipe is not yet committed here. See the [200M readiness checklist](200m-readiness.md).
+- **0.3 (98.4M) and Text 0.4 (197,655,552 parameters) pretraining (primary contributor entrypoint):** the [universal Kaggle session notebook](../notebooks/train.ipynb) (`notebooks/train.ipynb`), which configures any model (`0.4`, `0.3`, or custom) and session (from scratch or auto-resuming the latest Hugging Face checkpoint) in Cell 1, sends live telemetry, and opens a Hugging Face PR. See also [`bloom-100m-shard-builder.ipynb`](../training/pretraining/kaggle/bloom-100m-shard-builder.ipynb), [`bloom-100m-pretrain.ipynb`](../training/pretraining/kaggle/bloom-100m-pretrain.ipynb), and the [200M readiness checklist](200m-readiness.md). For 0.3 chat fine-tuning, see the [post-training notebooks](post-training.md).
+- **0.1 (about 14M) and 0.2 (50M):** the [unified legacy trainer](unified-training.md) (`training/legacy/bloom-trainer.ipynb`).
 
-The shared training CLI and [contributor notebook](../notebooks/contributor-training.ipynb) use the existing 118,528-parameter transformer, not the proposed 15M release. The notebook is a front end to the same CLI. Start on authorized CPU hardware; CUDA is optional. Review the repository and dependencies before execution. No account tokens, cloud provisioning or automatic uploads are needed.
+The shared training CLI and [contributor notebook](../training/contributors/contributor-training.ipynb) use the existing 118,528-parameter transformer, not the proposed 15M release. The notebook is a front end to the same CLI. Start on authorized CPU hardware; CUDA is optional. Review the repository and dependencies before execution. No account tokens, cloud provisioning or automatic uploads are needed.
 
 ## First public-domain baseline
 

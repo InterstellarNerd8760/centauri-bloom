@@ -83,7 +83,7 @@ def test_tiny_training_counts():
         torch.set_num_threads(prior)
 
 def test_notebook_defaults_and_pr_only():
-    notebook=json.loads(Path("notebooks/bloom-trainer.ipynb").read_text())
+    notebook=json.loads(Path("training/legacy/bloom-trainer.ipynb").read_text())
     code=["".join(c["source"]) for c in notebook["cells"] if c["cell_type"]=="code"]
     assert len(code)==5
     for s in code:
