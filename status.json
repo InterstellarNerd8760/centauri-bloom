@@ -13,7 +13,7 @@
       "session_target_tokens": 1966080,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -65,7 +65,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -120,7 +120,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -175,7 +175,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -230,7 +230,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -285,7 +285,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -340,7 +340,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -395,7 +395,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -450,7 +450,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -505,7 +505,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -560,7 +560,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -615,7 +615,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -670,7 +670,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -725,7 +725,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -780,7 +780,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -835,7 +835,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -890,7 +890,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -945,7 +945,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -1000,7 +1000,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -1055,7 +1055,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -1110,7 +1110,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -1165,7 +1165,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -1220,7 +1220,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -1275,7 +1275,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -1330,7 +1330,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -1385,7 +1385,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -1440,7 +1440,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -1495,7 +1495,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -1550,7 +1550,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -1605,7 +1605,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -1660,7 +1660,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -1715,7 +1715,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -1770,7 +1770,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -1825,7 +1825,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -1880,7 +1880,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -1935,7 +1935,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -1990,7 +1990,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -2045,7 +2045,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -2100,7 +2100,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -2155,7 +2155,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -2210,7 +2210,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -2265,7 +2265,7 @@
       "session_target_tokens": 100007936,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -2320,7 +2320,7 @@
       "session_target_tokens": 200015872,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -2375,7 +2375,7 @@
       "session_target_tokens": 200015872,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -2430,7 +2430,7 @@
       "session_target_tokens": 200015872,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -2485,7 +2485,7 @@
       "session_target_tokens": 200015872,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -2540,7 +2540,7 @@
       "session_target_tokens": 200015872,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -2595,7 +2595,7 @@
       "session_target_tokens": 200015872,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -2650,7 +2650,7 @@
       "session_target_tokens": 200015872,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -2705,7 +2705,7 @@
       "session_target_tokens": 200015872,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -2760,7 +2760,7 @@
       "session_target_tokens": 200015872,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -2815,7 +2815,7 @@
       "session_target_tokens": 200015872,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -2870,7 +2870,7 @@
       "session_target_tokens": 200015872,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -2925,7 +2925,7 @@
       "session_target_tokens": 200015872,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -2980,7 +2980,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -3035,7 +3035,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -3090,7 +3090,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -3145,7 +3145,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -3200,7 +3200,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -3255,7 +3255,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -3310,7 +3310,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -3365,7 +3365,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -3420,7 +3420,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -3475,7 +3475,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -3530,7 +3530,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -3585,7 +3585,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -3640,7 +3640,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -3695,7 +3695,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -3750,7 +3750,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -3805,7 +3805,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -3860,7 +3860,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -3915,7 +3915,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -3970,7 +3970,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -4025,7 +4025,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -4080,7 +4080,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -4135,7 +4135,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -4190,7 +4190,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -4245,7 +4245,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -4300,7 +4300,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -4355,7 +4355,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -4410,7 +4410,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -4465,7 +4465,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -4520,7 +4520,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -4575,7 +4575,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -4630,7 +4630,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -4685,7 +4685,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -4740,7 +4740,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -4795,7 +4795,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -4850,7 +4850,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -4905,7 +4905,7 @@
       "session_target_tokens": 500039680,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -4960,7 +4960,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -5015,7 +5015,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -5070,7 +5070,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -5125,7 +5125,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -5180,7 +5180,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -5235,7 +5235,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -5290,7 +5290,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -5345,7 +5345,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -5400,7 +5400,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -5455,7 +5455,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -5510,7 +5510,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -5565,7 +5565,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -5620,7 +5620,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -5675,7 +5675,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -5730,7 +5730,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -5785,7 +5785,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -5840,7 +5840,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -5895,7 +5895,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -5950,7 +5950,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -6005,7 +6005,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -6060,7 +6060,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -6115,7 +6115,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -6170,7 +6170,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -6225,7 +6225,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -6280,7 +6280,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -6335,7 +6335,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -6390,7 +6390,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -6445,7 +6445,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -6500,7 +6500,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -6555,7 +6555,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -6610,7 +6610,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -6665,7 +6665,7 @@
       "session_target_tokens": 1000013824,
       "corpus_tokens": 2200008607,
       "dataset_stage": "Existing English-oriented seven-source text mixture",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -6720,7 +6720,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -6775,7 +6775,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -6830,7 +6830,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -6885,7 +6885,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -6940,7 +6940,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -6995,7 +6995,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -7050,7 +7050,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -7105,7 +7105,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -7160,7 +7160,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -7215,7 +7215,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -7270,7 +7270,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -7325,7 +7325,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -7380,7 +7380,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -7435,7 +7435,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -7490,7 +7490,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -7545,7 +7545,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -7600,7 +7600,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -7655,7 +7655,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -7710,7 +7710,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -7765,7 +7765,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -7820,7 +7820,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -7875,7 +7875,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -7930,7 +7930,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -7985,7 +7985,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -8040,7 +8040,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -8095,7 +8095,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -8150,7 +8150,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -8205,7 +8205,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -8260,7 +8260,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -8315,7 +8315,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -8370,7 +8370,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -8425,7 +8425,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -8480,7 +8480,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -8535,7 +8535,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -8590,7 +8590,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -8645,7 +8645,7 @@
       "session_target_tokens": 1499987968,
       "corpus_tokens": 2980737653,
       "dataset_stage": "Eight-source s5 mixture with filtered Wikipedia and YouTube-Commons",
-      "hardware": "2 \u00d7 NVIDIA Tesla T4",
+      "hardware": "2 × NVIDIA Tesla T4",
       "architecture": {
         "vocab_size": 16384,
         "context": 1024,
@@ -8688,198 +8688,6 @@
       "last_heartbeat_step": 22888,
       "stop_reason": "max steps",
       "durable_checkpoint_tokens": 1499987968
-    },
-    {
-      "architecture": {
-        "context": 1024,
-        "heads": 12,
-        "layers": 26,
-        "vocab_size": 16384,
-        "width": 768
-      },
-      "checkpoint_reported_at": null,
-      "checkpoint_status": "none",
-      "checkpoint_step": null,
-      "corpus_tokens": 18314834,
-      "cumulative_elapsed_sec": 0.00037679199999995916,
-      "cumulative_time_source": "from_fresh_initialization",
-      "dataset_stage": "s6 Wikipedia-expanded 20M-token box mix",
-      "durable_checkpoint_reported_at": null,
-      "durable_checkpoint_step": null,
-      "event_type": "run_started",
-      "failure": null,
-      "finished": false,
-      "git_revision": "61691b7aa8448d4277f6b582b3b0cb48038089cc",
-      "grad_norm": null,
-      "hardware": "Mac Studio M5 Max (MPS)",
-      "last_heartbeat_at": "2026-12-26T06:51:10Z",
-      "last_heartbeat_step": 0,
-      "lineage_id": "bloom04-s6-wikipedia-mac",
-      "loss": null,
-      "loss_scope": "rank0_last_step_mean_cross_entropy",
-      "loss_step": null,
-      "lr": null,
-      "metrics_source": "trainer_rank0",
-      "model_id": "bloom-text-0.4",
-      "non_finite_loss": false,
-      "parameters": 197655552,
-      "reported_at": "2026-12-26T06:51:10Z",
-      "rolling_tokens_per_sec": null,
-      "schema_version": 1,
-      "seed": 1003,
-      "sequence": 1,
-      "session_elapsed_sec": 0.00037679199999995916,
-      "session_id": "offstage-macstudio-s6-wiki-04-02",
-      "session_start_step": 0,
-      "session_start_tokens": 0,
-      "session_target_step": 61036,
-      "session_time_budget_sec": 720.0,
-      "skipped_steps": 0,
-      "status": "running",
-      "step": 0,
-      "stop_reason": null,
-      "target_step": 61036,
-      "target_tokens": 2000027648,
-      "throughput_scope": "session_tokens_per_wall_second_includes_eval_checkpoint",
-      "tokens_per_sec": 0.0,
-      "tokens_per_step": 32768,
-      "tokens_seen": 0,
-      "validation_bpb": null,
-      "validation_by_source": {},
-      "validation_loss": null,
-      "validation_reported_at": null,
-      "validation_step": null,
-      "validation_tokens": null,
-      "validation_tokens_seen": null,
-      "validation_windows_per_source": 16
-    },
-    {
-      "architecture": {
-        "context": 1024,
-        "heads": 12,
-        "layers": 26,
-        "vocab_size": 16384,
-        "width": 768
-      },
-      "checkpoint_reported_at": null,
-      "checkpoint_status": "none",
-      "checkpoint_step": null,
-      "corpus_tokens": 18314834,
-      "cumulative_elapsed_sec": 31.753339875,
-      "cumulative_time_source": "from_fresh_initialization",
-      "dataset_stage": "s6 Wikipedia-expanded 20M-token box mix",
-      "durable_checkpoint_reported_at": null,
-      "durable_checkpoint_step": null,
-      "event_type": "heartbeat",
-      "failure": null,
-      "finished": false,
-      "git_revision": "61691b7aa8448d4277f6b582b3b0cb48038089cc",
-      "grad_norm": 24.696205139160156,
-      "hardware": "Mac Studio M5 Max (MPS)",
-      "last_heartbeat_at": "2026-12-26T06:51:42Z",
-      "last_heartbeat_step": 1,
-      "lineage_id": "bloom04-s6-wikipedia-mac",
-      "loss": 9.804991245269775,
-      "loss_scope": "rank0_last_step_mean_cross_entropy",
-      "loss_step": 1,
-      "lr": 6e-07,
-      "metrics_source": "trainer_rank0",
-      "model_id": "bloom-text-0.4",
-      "non_finite_loss": false,
-      "parameters": 197655552,
-      "reported_at": "2026-12-26T06:51:42Z",
-      "rolling_tokens_per_sec": 1031.9666833720923,
-      "schema_version": 1,
-      "seed": 1003,
-      "sequence": 2,
-      "session_elapsed_sec": 31.753339875,
-      "session_id": "offstage-macstudio-s6-wiki-04-02",
-      "session_start_step": 0,
-      "session_start_tokens": 0,
-      "session_target_step": 61036,
-      "session_time_budget_sec": 720.0,
-      "skipped_steps": 0,
-      "status": "running",
-      "step": 1,
-      "stop_reason": null,
-      "target_step": 61036,
-      "target_tokens": 2000027648,
-      "throughput_scope": "session_tokens_per_wall_second_includes_eval_checkpoint",
-      "tokens_per_sec": 1031.9544378321873,
-      "tokens_per_step": 32768,
-      "tokens_seen": 32768,
-      "validation_bpb": null,
-      "validation_by_source": {},
-      "validation_loss": null,
-      "validation_reported_at": null,
-      "validation_step": null,
-      "validation_tokens": null,
-      "validation_tokens_seen": null,
-      "validation_windows_per_source": 16
-    },
-    {
-      "architecture": {
-        "context": 1024,
-        "heads": 12,
-        "layers": 26,
-        "vocab_size": 16384,
-        "width": 768
-      },
-      "checkpoint_reported_at": null,
-      "checkpoint_status": "none",
-      "checkpoint_step": null,
-      "corpus_tokens": 18314834,
-      "cumulative_elapsed_sec": 61.460944125000005,
-      "cumulative_time_source": "from_fresh_initialization",
-      "dataset_stage": "s6 Wikipedia-expanded 20M-token box mix",
-      "durable_checkpoint_reported_at": null,
-      "durable_checkpoint_step": null,
-      "event_type": "heartbeat",
-      "failure": null,
-      "finished": false,
-      "git_revision": "61691b7aa8448d4277f6b582b3b0cb48038089cc",
-      "grad_norm": 16.800968170166016,
-      "hardware": "Mac Studio M5 Max (MPS)",
-      "last_heartbeat_at": "2026-12-26T06:52:11Z",
-      "last_heartbeat_step": 4,
-      "lineage_id": "bloom04-s6-wikipedia-mac",
-      "loss": 9.417726159095764,
-      "loss_scope": "rank0_last_step_mean_cross_entropy",
-      "loss_step": 4,
-      "lr": 2.4e-06,
-      "metrics_source": "trainer_rank0",
-      "model_id": "bloom-text-0.4",
-      "non_finite_loss": false,
-      "parameters": 197655552,
-      "reported_at": "2026-12-26T06:52:11Z",
-      "rolling_tokens_per_sec": 3477.181601603985,
-      "schema_version": 1,
-      "seed": 1003,
-      "sequence": 5,
-      "session_elapsed_sec": 61.460944125000005,
-      "session_id": "offstage-macstudio-s6-wiki-04-02",
-      "session_start_step": 0,
-      "session_start_tokens": 0,
-      "session_target_step": 61036,
-      "session_time_budget_sec": 720.0,
-      "skipped_steps": 0,
-      "status": "running",
-      "step": 4,
-      "stop_reason": null,
-      "target_step": 61036,
-      "target_tokens": 2000027648,
-      "throughput_scope": "session_tokens_per_wall_second_includes_eval_checkpoint",
-      "tokens_per_sec": 2132.6063545887646,
-      "tokens_per_step": 32768,
-      "tokens_seen": 131072,
-      "validation_bpb": null,
-      "validation_by_source": {},
-      "validation_loss": null,
-      "validation_reported_at": null,
-      "validation_step": null,
-      "validation_tokens": null,
-      "validation_tokens_seen": null,
-      "validation_windows_per_source": 16
     }
   ]
 }
