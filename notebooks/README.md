@@ -56,6 +56,10 @@ The live Bloom 0.4 run on Kaggle is separate from these committed notebooks. Fol
 
 See [`bloom-100m/README.md`](../bloom-100m/README.md) for trainer settings.
 
+## Math training: what exists today
+
+There is no dedicated math-only fine-tuning notebook in the current repository. The 0.3 SFT notebook uses an instruction mixture that includes GSM8K training examples; the post-RL notebook evaluates and rewards checkable outputs, including arithmetic. The older unified 0.1/0.2 trainer also has arithmetic-related options. See [training paths](../docs/training-paths.md) for the distinction between base pretraining, mixed-instruction SFT, and response-level RL.
+
 ## Post-training (0.3)
 
 | Notebook | What it does |
