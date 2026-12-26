@@ -1,8 +1,8 @@
 # Training paths
 
-Use this page to select the right workflow. The full notebook inventory and run settings are in [notebooks/README.md](../notebooks/README.md).
+Use this page to select the right workflow. The full notebook inventory and run settings are in [notebooks/README.md](../training/README.md).
 
-## The current 0.4 pretraining data path
+## Pretraining data: Session 5 versus the next corpus
 
 The large text corpus is assembled by a notebook; it is not a single committed corpus file.
 
@@ -34,19 +34,19 @@ bloom-100m-pretrain.ipynb
 resumable training checkpoint + evals + export artifacts
 ```
 
-The `s5` mixture is defined in [sources.py](../bloom-100m/bloom100m/sources.py). Its planned token shares are: FineWeb-Edu 62%, Wikipedia 12%, Cosmopedia 7%, FineMath 7%, YouTube-Commons 4.5%, Stack Exchange 4%, generated arithmetic 2.5%, and TinyStories 1%. These are recipe targets, not proof of the realized proportions in a particular run.
+The `s5` mixture is defined in [sources.py](../bloom-100m/bloom100m/sources.py) and was used for Session 5. Its planned token shares were: FineWeb-Edu 62%, Wikipedia 12%, Cosmopedia 7%, FineMath 7%, YouTube-Commons 4.5%, Stack Exchange 4%, generated arithmetic 2.5%, and TinyStories 1%. These are recipe targets, not proof of the realized proportions in a particular run.
 
-**To build the expanded corpus:** open the [shard-builder notebook](../bloom-100m/kaggle/bloom-100m-shard-builder.ipynb), set `MIX = "s5"`, run it with internet access on CPU, then save its output as a Kaggle Dataset. The shard builder prepares data; it does not train the model.
+**Do not rebuild `s5` just to start another session.** It is the Session 5 recipe. The shard builder's default is `MIX = "s4"`; `s5` must be selected explicitly. Its default `TOTAL_TRAIN_TOKENS` is 2.0 billion, so a 12% Wikipedia share is about 240 million token slots—not a complete pass over Wikipedia. Although the source points to the full November 2023 English Wikipedia snapshot, the filter removes stubs, lists, and disambiguation pages, and the token budget limits how much is actually written. YouTube-Commons is licensed educational/lecture transcripts, not comments.
 
-**To train:** use the [pretraining notebook](../bloom-100m/kaggle/bloom-100m-pretrain.ipynb), select `MODEL_SIZE = "0.4"`, and attach the exact shard dataset and prior session output required for the run. Check the live training monitor and coordinate with the maintainer before starting another session. Do not interrupt or duplicate an active 0.4 run.
+**To train:** use the [pretraining notebook](../training/pretraining/kaggle/bloom-100m-pretrain.ipynb), select `MODEL_SIZE = "0.4"`, and attach the exact shard dataset and prior session output required for the run. This notebook trains the model; it consumes the dataset attached to it. Check the live training monitor and coordinate with the maintainer before starting another session. Do not interrupt or duplicate an active 0.4 run.
 
 ## Chat and math fine-tuning
 
 There is not currently a separate, dedicated 0.4 math-fine-tuning notebook.
 
-- [Bloom Post-SFT](../notebooks/bloom-post-sft.ipynb) turns a 0.3 Text checkpoint into a Chat candidate. Its Instruct mix v2 includes cleaned Jaron instructions, Dolly, OASST1, and GSM8K training examples. GSM8K is the math component of the mixed instruction set; this is not a math-only fine-tune.
-- [Bloom Post-RL](../notebooks/bloom-post-rl.ipynb) starts from an SFT Chat candidate and applies response-level, rule-based rewards. Its checks include arithmetic and other verifiable tasks. It is not base-model pretraining.
-- [Unified trainer](../notebooks/bloom-trainer.ipynb) is the older 0.1/0.2 workflow. It has instruction-tuning and arithmetic-related options, but it is not the current 0.3/0.4 pretraining path.
+- [Bloom Post-SFT](../training/post-training/sft/bloom-post-sft.ipynb) turns a 0.3 Text checkpoint into a Chat candidate. Its Instruct mix v2 includes cleaned Jaron instructions, Dolly, OASST1, and GSM8K training examples. GSM8K is the math component of the mixed instruction set; this is not a math-only fine-tune.
+- [Bloom Post-RL](../training/post-training/rl/bloom-post-rl.ipynb) starts from an SFT Chat candidate and applies response-level, rule-based rewards. Its checks include arithmetic and other verifiable tasks. It is not base-model pretraining.
+- [Unified trainer](../training/legacy/bloom-trainer.ipynb) is the older 0.1/0.2 workflow. It has instruction-tuning and arithmetic-related options, but it is not the current 0.3/0.4 pretraining path.
 
 Keep pretraining, supervised fine-tuning (SFT), and response-level RL separate: they start from different checkpoints, use different data, and produce different model variants.
 
@@ -61,12 +61,12 @@ Keep pretraining, supervised fine-tuning (SFT), and response-level RL separate: 
 | `bloom-post-rl.ipynb` | Response-level reinforcement-learning experiment | 0.3 |
 | `bloom-trainer.ipynb` | Unified legacy training/continuation workflow | 0.1/0.2 |
 | `bloom-upload-recovery.ipynb` | Recover completed upload/export without retraining | 0.1/0.2 |
-| Other notebooks in `notebooks/` | Historical experiments and contributor smoke test | Legacy |
+| Other notebooks in `training/legacy/` | Historical experiments and contributor smoke test | Legacy |
 
 ## Important operational rules
 
 1. Do not assume a notebook is current because it is still in Git. Check this index and the notebook's pinned repository revision.
-2. The Kaggle notebooks under `bloom-100m/kaggle/` are generated by `bloom-100m/kaggle/build_notebooks.py`. Edit the generator and regenerate; do not hand-edit generated notebooks unless the generator is updated too.
+2. The Kaggle notebooks under `training/pretraining/kaggle/` are generated by `bloom-100m/kaggle/build_notebooks.py`. Edit the generator and regenerate; do not hand-edit generated notebooks unless the generator is updated too.
 3. Save large shards and resumable checkpoints as versioned Kaggle datasets/outputs. Git is for code, manifests, small samples, and documentation—not multi-gigabyte run state.
 4. Record the exact Git commit, dataset manifest/hash, model config, session number, and parent checkpoint for every run.
 5. Candidate model uploads open Hugging Face pull requests. Review and merge them deliberately; do not treat a successful upload as a release.
