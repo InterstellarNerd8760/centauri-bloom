@@ -49,9 +49,14 @@ See [open issues](https://github.com/InterstellarNerd8760/centauri-bloom/issues)
 
 ## Train Bloom
 
-[**Open the unified trainer in Google Colab**](https://colab.research.google.com/github/InterstellarNerd8760/centauri-bloom/blob/main/notebooks/bloom-trainer.ipynb) · [Upload recovery](https://colab.research.google.com/github/InterstellarNerd8760/centauri-bloom/blob/main/notebooks/bloom-upload-recovery.ipynb)
+**Choose the workflow before launching a notebook.** The [training paths guide](docs/training-paths.md) explains the current 0.4 corpus-to-training pipeline, Chat fine-tuning, math data, and the older model workflows. The [training workspace](training/README.md) lists the runnable notebooks by workflow.
 
-The same notebook runs on Colab, Kaggle, or a local checkout (CUDA, then MPS, then CPU). Select a model size, dataset and step budget, confirm data permission, authorize a Hugging Face token, train, and review the automatically submitted PR. The unified notebook covers historical recipes; it is not the verified 0.4 training recipe. Coordinate a bounded experiment with the maintainers and pin the intended parent checkpoint before running or uploading candidates. Runs continue from the latest merged [Bloom-Text-0.1 checkpoint](https://huggingface.co/Centauri-Bloom/Bloom-Text-0.1) and later generations such as Bloom Text 0.3. The selected dataset determines whether the run performs pretraining or instruction tuning. Jaron's cleaned v2 instruction dataset is public at [`data/jaron-instruct/bloom_instruction_expanded_v2.json`](data/jaron-instruct/bloom_instruction_expanded_v2.json) and on Hugging Face at [`Centauri-Bloom/Bloom-Text-Instructions`](https://huggingface.co/datasets/Centauri-Bloom/Bloom-Text-Instructions); follow its dataset terms and confirm redistribution rights separately. For recovery, environment setup, and dataset details see the [unified training guide](docs/unified-training.md).
+- **Build the expanded 0.4 corpus:** open [the shard-builder notebook](training/pretraining/kaggle/bloom-100m-shard-builder.ipynb), set `MIX = "s5"`, and save the generated tokenizer, shards, and manifest as a Kaggle Dataset. This mix includes filtered English Wikipedia and YouTube-Commons transcripts, alongside FineWeb-Edu, Cosmopedia, FineMath, Stack Exchange, generated arithmetic, and TinyStories.
+- **Pretrain Text 0.3/0.4:** use [the Kaggle pretraining notebook](training/pretraining/kaggle/bloom-100m-pretrain.ipynb), attach the intended shard dataset and prior session output, and select the correct model size. Coordinate with the maintainer and check the [live training monitor](https://westonrosch.com/projects/centauri-bloom/training/) before starting or resuming a 0.4 session.
+- **Fine-tune Chat 0.3:** use [post-SFT](training/post-training/sft/bloom-post-sft.ipynb), then optionally [post-RL](training/post-training/rl/bloom-post-rl.ipynb). The SFT instruction mixture includes GSM8K training examples; it is not a separate math-only notebook.
+- **Train/continue 0.1 or 0.2:** use the [unified trainer](training/legacy/bloom-trainer.ipynb). It does not train the 0.3/0.4 architectures.
+
+Do not start a second run against an active 0.4 session. Do not edit generated Kaggle notebooks directly: update `training/pretraining/kaggle/build_notebooks.py` and regenerate them.
 
 ## Project resources
 
@@ -61,8 +66,10 @@ GitHub is the canonical home for project documentation, source code, technical d
 - [Design system](DESIGN.md) — shared visual standards for Bloom websites and tools.
 - [Architecture](docs/architecture.md) — model and collaborative training protocol.
 - [Roadmap](docs/roadmap.md) — development milestones.
-- [Historical notebooks](notebooks/) — retained for reproducibility; use the unified trainer for new continuation runs.
-- [Post-training plan](docs/post-training.md) — SFT then response-level RL notebooks for Bloom Text 0.2.
+- [Repository map](docs/repository-map.md) — where code, data, experiments, and applications live.
+- [Training paths](docs/training-paths.md) — which corpus builder, pretraining, SFT, RL, or recovery workflow to use.
+- [Training workspace](training/README.md) — canonical notebook index, organized by workflow.
+- [Post-training plan](docs/post-training.md) — design notes for supervised fine-tuning and response-level RL.
 - [Training guide](docs/training.md) — saved baseline, CPU/CUDA and continuation.
 - [Text dataset and tokenizer](docs/text-dataset.md) — offline example, corpus reconstruction and checkpoint metadata.
 - [Governance](GOVERNANCE.md) and [contributing](CONTRIBUTING.md) — community workflow.
