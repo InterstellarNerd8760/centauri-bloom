@@ -1,30 +1,66 @@
-# Train Bloom
+# Training Guide
 
-This page documents the original CPU baseline workflow for the 118,528-parameter research model. For later generations, see the [training workspace index](../training/README.md):
+## Primary contributor entrypoint: `notebooks/train.ipynb`
 
-- **0.3 (98.4M) and Text 0.4 (197,655,552 parameters) pretraining (primary contributor entrypoint):** the [universal Kaggle session notebook](../notebooks/train.ipynb) (`notebooks/train.ipynb`), which configures any model (`0.4`, `0.3`, or custom) and session (from scratch or auto-resuming the latest Hugging Face checkpoint) in Cell 1, sends live telemetry, and opens a Hugging Face PR. See also [`bloom-100m-shard-builder.ipynb`](../training/pretraining/kaggle/bloom-100m-shard-builder.ipynb), [`bloom-100m-pretrain.ipynb`](../training/pretraining/kaggle/bloom-100m-pretrain.ipynb), and the [200M readiness checklist](200m-readiness.md). For 0.3 chat fine-tuning, see the [post-training notebooks](post-training.md).
-- **0.1 (about 14M) and 0.2 (50M):** the [unified legacy trainer](unified-training.md) (`training/legacy/bloom-trainer.ipynb`).
+Use the single universal Kaggle notebook [`notebooks/train.ipynb`](../notebooks/train.ipynb) for any Centauri Bloom Text model (`0.4`, `0.3`, or custom) and any session (auto-resuming the latest Hugging Face checkpoint, resuming a specific session/step, or starting Session 1 from scratch).
 
-The shared training CLI and [contributor notebook](../training/contributors/contributor-training.ipynb) use the existing 118,528-parameter transformer, not the proposed 15M release. The notebook is a front end to the same CLI. Start on authorized CPU hardware; CUDA is optional. Review the repository and dependencies before execution. No account tokens, cloud provisioning or automatic uploads are needed.
+### Cell 1 — All setup & authorization before anything runs
 
-## First public-domain baseline
+Everything is configured in **Cell 1** before any checkpoint download, repository clone, or shard verification runs:
 
-From an installed repository checkout:
+- **Model & session target:** `MODEL_PRESET` (`"0.4"`, `"0.3"`, or `"custom"`), `START_MODE` (`"resume_hf_latest"`, `"resume_hf_specific"`, or `"from_scratch"`), optional `HF_REPO`, `CONFIG_PATH`, `PARENT_SESSION`, `PARENT_STEP`.
+- **Training budget:** `TRAIN_HOURS` (default `10.2`), `HARD_STOP_HOURS` (default `10.6`, safely inside Kaggle's 12h cap), and `TARGET_STEP` (e.g. `30_518` for 2.0B token exposures on 0.4, or `0` for time-budget only).
+- **Shard dataset & resume policy (`SHARD_DATASET` and `DATA_SWITCH_MODE`):**
+  - **Exact cursor-resume:** when the attached shard dataset's `manifest.json` SHA-256 matches the parent checkpoint, training resumes from the exact saved data cursors without passing `--allow-data-switch`.
+  - **Data switch (`--allow-data-switch`):** when switching to a different shard manifest (for example, moving from `s5` to `s6` shards), `--allow-data-switch` resets data cursors to `0` while preserving model weights, optimizer state, step counter, and RNG.
+  - Set `DATA_SWITCH_MODE` to `"auto"` (default), `"require-exact"` (fail fast if manifest differs), or `"allow-switch"`.
+- **Tokens & secrets:** `HF_TOKEN` (write token for the target Hugging Face repo) and optional `BLOOM_TELEMETRY_GITHUB_TOKEN` (GitHub PAT with `Contents: write` for live telemetry). Supports interactive masked `ipywidgets.Password` inputs when running interactively, plus **Kaggle Secrets** (`UserSecretsClient`) and environment variables so headless Kaggle **Save Version -> Save & Run All (Commit)** never hangs. Secrets are never printed or written to disk.
+- **Explicit authorization:** tick **AUTHORIZE RUN** in the interactive form (or set `AUTHORIZE_RUN = True` / `BLOOM_AUTHORIZE_RUN=1` for headless Commit mode). Cell 2 refuses to start unless authorized.
+
+Cells 2-4 then verify shards and pull/hash-verify the checkpoint, run bounded DDP fp16 training with live telemetry pings (see [`docs/telemetry.md`](telemetry.md)), verify the saved checkpoint, and open a Hugging Face pull request (`create_pr=True`) in a standalone rerunnable upload cell.
+
+Regenerate `notebooks/train.ipynb` after editing its generator:
 
 ```sh
-python -m bloom.dataset build datasets/public-domain-v1/sources.json runs/public-domain-v1
-python -m bloom.dataset verify runs/public-domain-v1
-python -m bloom.train runs/public-domain-v1 runs/baseline-001 --steps 100 --batch-size 8 --max-tokens 100000 --device cpu
+python notebooks/build_train_notebook.py
 ```
 
-Use a new output directory each time. To avoid network access for a test, substitute the bundled fixture source lock. Use `--device cuda` only on an available, authorized GPU, or `--device auto` to select a device already available in the environment. The trainer caps steps and target bytes; it does not impose a cloud spending or wall-clock limit. Use provider-side budgets and session limits as applicable. The baseline evaluates the same bounded validation windows before and after training; the test split stays unused. Results need not be bit-identical across hardware.
+## Local CLI training & shard building
 
-Artifacts: model.safetensors, config.json, tokenizer.json (byte-tokenizer specification, not a Transformers tokenizer export), manifest.json, metrics.json, README.md. The manifest records dataset and weights SHA-256, configuration hash, settings and software versions. Record the exact Git commit separately with the run. Verify weights using an independently trusted digest. To continue a compatible model, pass `--parent PATH --parent-sha256 DIGEST`. This initializes a new optimizer and is not exact resumption. No general-purpose chat capability is claimed.
+Install the unified package with training and test extras:
 
-## Notebook workflow
+```sh
+python -m pip install -e ".[train,test]"
+```
 
-Open the notebook in an authorized Jupyter environment, including an eligible hosted notebook session, after reviewing and attaching the repository. Follow cells in sequence. Choose the fixture or reviewed corpus, then run with a small explicit budget and inspect local output. Do not add passwords, private data or access keys. Share metrics and reviewed weights through the project issue workflow; no automatic aggregation or uploads. The separate issue #5 will establish disjoint shard assignments, common-parent validation and comparison with a single worker. Issue #11 covers broader datasets; they are not integrated here.
+Run DDP pretraining locally or on Kaggle:
 
-## First experiment criteria
+```sh
+torchrun --nproc_per_node 2 -m bloom.pretrain.train \
+  --config configs/bloom-0.4-200m.json \
+  --tokenizer DATA/tokenizer.json --data DATA --out runs/s6 \
+  --total-tokens 4000000000 --micro-batch 2 --grad-accum 16 \
+  --resume PARENT/checkpoints
+```
 
-Record exact commit, dataset manifest digest, device, seed, number of steps, tokens, elapsed time, before/after validation loss and resulting artifact digest. A short successful run verifies the training path, not model usefulness. The proposed 15M model is a separate architecture and budget decision after evaluating this baseline. Publication is a separate review under issue #12.
+### Local `bloom.pretrain.build_data --mix s5` caveat (downloads & RAM)
+
+When running `python -m bloom.pretrain.build_data --mix s5 ...` locally, **any source not overridden with `--local name=path` downloads from Hugging Face**. Large upstream sources such as `youtube-commons` can pull large parquet files and spike RAM above 10 GB. For offline or low-RAM local smoke tests, override every non-generated `s5` source with `--local` (`arithmetic` is generated locally):
+
+```sh
+python -m bloom.pretrain.build_data --mix s5 --out /tmp/s5-smoke \
+  --total-train-tokens 50000 --val-tokens 5000 --min-frequency 1 \
+  --local fineweb-edu=local/fineweb.jsonl --local wikipedia=local/wiki.jsonl \
+  --local cosmopedia-v2=local/cosmo.jsonl --local finemath=local/math.jsonl \
+  --local youtube-commons=local/yt.jsonl --local stackexchange=local/se.jsonl \
+  --local tinystories=local/ts.jsonl
+```
+
+## CPU smoke & verification commands
+
+```sh
+python -m pytest -q
+python -m bloom.smoke
+python -m bloom.dataset build tests/fixtures/text/sources.json runs/text-fixture
+python -m bloom.text_smoke runs/text-fixture
+```

@@ -4,15 +4,30 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "centauri-bloom"
-version = "0.0.1"
-description = "Volunteer language-model training research scaffold"
+version = "0.1.0"
+description = "Centauri Bloom — open-source small language model pretraining, evaluation, and browser inference"
 requires-python = ">=3.10"
 license = {file = "LICENSE"}
 classifiers = ["License :: OSI Approved :: Apache Software License"]
-dependencies = ["torch>=2.4,<3", "safetensors>=0.4,<1", "numpy>=1.26,<3"]
+dependencies = [
+    "torch>=2.4,<3",
+    "safetensors>=0.4,<1",
+    "numpy>=1.26,<3",
+    "tokenizers>=0.20,<1",
+]
 
 [project.optional-dependencies]
-test = ["pytest>=8,<10", "gguf>=0.17", "tokenizers>=0.20,<1"]
+train = [
+    "pyarrow",
+    "huggingface_hub",
+    "datasets",
+]
+test = [
+    "pytest>=8,<10",
+    "gguf>=0.17",
+    "pyarrow",
+    "huggingface_hub",
+]
 
 [tool.setuptools.packages.find]
 include = ["bloom*"]

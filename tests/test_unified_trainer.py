@@ -82,39 +82,6 @@ def test_tiny_training_counts():
     finally:
         torch.set_num_threads(prior)
 
-def test_notebook_defaults_and_pr_only():
-    notebook=json.loads(Path("training/legacy/bloom-trainer.ipynb").read_text())
-    code=["".join(c["source"]) for c in notebook["cells"] if c["cell_type"]=="code"]
-    assert len(code)==5
-    for s in code:
-        ast.parse(s)
-    config=ast.parse(code[0])
-    values={n.targets[0].id:n.value.value for n in config.body
-            if isinstance(n,ast.Assign) and isinstance(n.targets[0],ast.Name) and isinstance(n.value,ast.Constant)}
-    assert values["MODEL"]=="50M"
-    assert values["DATASET"]==INSTRUCT_MIX
-    assert values["STEPS"]==3000
-    assert values["PARENT_HF_REPO"]=="Centauri-Bloom/Bloom-Text-0.2"
-    assert values["PARENT_HF_REVISION"]=="refs/pr/1"
-    assert values["CONFIRM_DATA_PERMISSION"] is True
-    assert "FineWeb-Edu + literature + TinyStories" in code[0]
-    assert INSTRUCT_MIX in code[0]
-    assert "PARENT_RUN_DIR" in code[0]
-    assert "parent_hf_repo" in "\n".join(code)
-    assert "parent_hf_revision" in "\n".join(code)
-    assert "download_jaron_repo" in "\n".join(code)
-    assert "TARGET_REPOS" in "\n".join(code)
-    assert "target_repo(" in "\n".join(code)
-    assert "Bloom-Text-0.2" in "\n".join(code)
-    assert "Bloom-Chat-0.2" in "\n".join(code)
-    assert "parent_run_dir" in "\n".join(code)
-    assert "needs_jaron(" in "\n".join(code)
-    assert "pick_device(" in "\n".join(code)
-    assert "submit_candidate(" in code[-1]
-    assert "upload_folder(" not in "\n".join(code)
-    assert "os.environ.get(\"HF_TOKEN\")" in "\n".join(code)
-    assert "create_repo(" not in "\n".join(code)
-
 def test_50m_config_param_count_and_cpu_step():
     from bloom.trainer import CONFIG_50M, PARAM_COUNT_50M, load_model_config
     cfg = Config(**load_model_config(CONFIG_50M))
@@ -302,4 +269,3 @@ def test_jaron_sources_allowlist_and_combine(tmp_path, monkeypatch):
     assert len(rows)==4  # combine raw; de-duplication happens in instruction_pairs
     assert [m["label"] for m in meta]==["file-a","file-b"]
     assert jaron_paths(str(a)+","+str(b))==[a,b]
-

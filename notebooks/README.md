@@ -1,13 +1,6 @@
-# Centauri Bloom notebooks
+# Centauri Bloom Notebooks
 
-- **Primary universal Kaggle training notebook:** [`train.ipynb`](train.ipynb) — one universal notebook for any Bloom Text model (`0.4`, `0.3`, or custom) and any session (auto-resume latest Hugging Face checkpoint, specific session/step, or from scratch), with all setup, tokens, shard/data-switch policy, live telemetry, HF PR upload, and explicit authorization in Cell 1.
+- [`train.ipynb`](train.ipynb) — **Universal Kaggle training notebook** for any Bloom Text model (`0.4`, `0.3`, or custom) and any session (auto-resume latest Hugging Face checkpoint, specific session/step, or from scratch). All setup, tokens, shard/data-switch policy, live telemetry, HF PR upload, and explicit authorization happen in Cell 1.
+- [`build_train_notebook.py`](build_train_notebook.py) — generator script for `train.ipynb`. Edit this script and run `python notebooks/build_train_notebook.py` so `train.ipynb` stays in sync.
 
-Other workflow-specific and historical notebooks live under [`training/`](../training/README.md):
-
-- Pretraining (shard builder, speed test, historical notebooks): `training/pretraining/kaggle/`
-- Chat SFT: `training/post-training/sft/`
-- Chat RL: `training/post-training/rl/`
-- Historical 0.1/0.2 notebooks: `training/legacy/`
-- Contributor and maintenance notebooks: `training/contributors/` and `training/maintenance/`
-
-The Python training packages remain in `bloom/` and `bloom-100m/`.
+Historical per-session and legacy notebooks are preserved in git history under tag `archive/pre-cleanup`.
