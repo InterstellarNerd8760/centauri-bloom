@@ -6,12 +6,12 @@ This page explains where things live. It describes the current repository layout
 
 | If you want to… | Start here |
 |---|---|
-| Understand which training notebook to run | [Training paths](training-paths.md) and [notebook index](../notebooks/README.md) |
-| Build the large pretraining corpus (including Wikipedia + YouTube-Commons) | [Shard-builder notebook](../bloom-100m/kaggle/bloom-100m-shard-builder.ipynb), with `MIX = "s5"` |
-| Run or resume 0.3/0.4 pretraining | [Kaggle pretraining notebook](../bloom-100m/kaggle/bloom-100m-pretrain.ipynb) |
-| Fine-tune 0.3 for Chat | [SFT notebook](../notebooks/bloom-post-sft.ipynb) |
-| Apply response-level RL to a Chat candidate | [RL notebook](../notebooks/bloom-post-rl.ipynb) |
-| Continue or fine-tune the older 14M/50M models | [Unified trainer](../notebooks/bloom-trainer.ipynb) |
+| Understand which training notebook to run | [Training paths](training-paths.md) and [notebook index](../training/README.md) |
+| Build the large pretraining corpus (including Wikipedia + YouTube-Commons) | [Shard-builder notebook](../training/pretraining/kaggle/bloom-100m-shard-builder.ipynb), with `MIX = "s5"` |
+| Run or resume 0.3/0.4 pretraining | [Kaggle pretraining notebook](../training/pretraining/kaggle/bloom-100m-pretrain.ipynb) |
+| Fine-tune 0.3 for Chat | [SFT notebook](../training/post-training/sft/bloom-post-sft.ipynb) |
+| Apply response-level RL to a Chat candidate | [RL notebook](../training/post-training/rl/bloom-post-rl.ipynb) |
+| Continue or fine-tune the older 14M/50M models | [Unified trainer](../training/legacy/bloom-trainer.ipynb) |
 | Contribute docs, tests, dataset audits, or evaluation | [Contributing guide](../CONTRIBUTING.md) and [open issues](https://github.com/InterstellarNerd8760/centauri-bloom/issues) |
 
 ## Current top-level layout
@@ -22,7 +22,7 @@ centauri-bloom/
 ├── bloom-100m/            # Separate pretraining implementation for 0.3/0.4
 │   ├── bloom100m/         # Model, data sources, shard builder, trainer, eval, export
 │   ├── configs/           # 0.3 pretraining config
-│   ├── kaggle/            # Generated Kaggle notebooks + their generator
+│   ├── kaggle/            # Legacy path marker; notebooks moved to training/
 │   ├── samples/           # Small licensed samples for tests
 │   └── tests/             # Tests for this separate implementation
 ├── configs/               # Shared/legacy and post-training model configs
@@ -31,7 +31,8 @@ centauri-bloom/
 ├── docs/                  # Architecture, training, release, evaluation, and project docs
 ├── experiments/           # Recorded experiment artifacts and diagnostics
 ├── hf/                    # Hugging Face model cards and release metadata
-├── notebooks/             # Colab/Kaggle workflows, indexed by README.md
+├── training/              # Canonical pretraining, post-training, legacy, and support notebooks
+├── notebooks/             # Compatibility pointer to training/README.md
 ├── tests/                 # Repository-wide tests and baseline fixtures
 ├── web/                   # Bloom Hub browser application
 └── .github/               # CI, issue templates, and pull-request templates
@@ -54,4 +55,4 @@ Do not rename either directory casually. Imports, notebook setup cells, generate
 
 ## Reorganization policy
 
-The current folder names are historical and some paths are consumed by scripts, tests, notebook generators, CI, and external Kaggle/Colab links. The first step is therefore to make the map and entry points explicit. Physical moves should happen only as a dedicated migration with import/path updates, generated-notebook regeneration, link checks, and tests in the same change.
+The runnable notebooks have been moved into `training/`, grouped by workflow. The Python packages remain at `bloom/` and `bloom-100m/` for now because their import paths are consumed by notebook setup and packaging. `notebooks/README.md` and `bloom-100m/kaggle/README.md` are compatibility pointers; new links should use `training/`.
