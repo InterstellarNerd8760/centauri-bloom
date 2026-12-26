@@ -49,14 +49,14 @@ See [open issues](https://github.com/InterstellarNerd8760/centauri-bloom/issues)
 
 ## Train Bloom
 
-**Choose the workflow before launching a notebook.** The [training paths guide](docs/training-paths.md) explains the current 0.4 corpus-to-training pipeline, Chat fine-tuning, math data, and the older model workflows. The [notebook index](notebooks/README.md) lists every notebook and its status.
+**Choose the workflow before launching a notebook.** The [training paths guide](docs/training-paths.md) explains the current 0.4 corpus-to-training pipeline, Chat fine-tuning, math data, and the older model workflows. The [training workspace](training/README.md) lists the runnable notebooks by workflow.
 
-- **Build the expanded 0.4 corpus:** open [the shard-builder notebook](bloom-100m/kaggle/bloom-100m-shard-builder.ipynb), set `MIX = "s5"`, and save the generated tokenizer, shards, and manifest as a Kaggle Dataset. This mix includes filtered English Wikipedia and YouTube-Commons transcripts, alongside FineWeb-Edu, Cosmopedia, FineMath, Stack Exchange, generated arithmetic, and TinyStories.
-- **Pretrain Text 0.3/0.4:** use [the Kaggle pretraining notebook](bloom-100m/kaggle/bloom-100m-pretrain.ipynb), attach the intended shard dataset and prior session output, and select the correct model size. Coordinate with the maintainer and check the [live training monitor](https://westonrosch.com/projects/centauri-bloom/training/) before starting or resuming a 0.4 session.
-- **Fine-tune Chat 0.3:** use [post-SFT](notebooks/bloom-post-sft.ipynb), then optionally [post-RL](notebooks/bloom-post-rl.ipynb). The SFT instruction mixture includes GSM8K training examples; it is not a separate math-only notebook.
-- **Train/continue 0.1 or 0.2:** use the [unified trainer](notebooks/bloom-trainer.ipynb). It does not train the 0.3/0.4 architectures.
+- **Build the expanded 0.4 corpus:** open [the shard-builder notebook](training/pretraining/kaggle/bloom-100m-shard-builder.ipynb), set `MIX = "s5"`, and save the generated tokenizer, shards, and manifest as a Kaggle Dataset. This mix includes filtered English Wikipedia and YouTube-Commons transcripts, alongside FineWeb-Edu, Cosmopedia, FineMath, Stack Exchange, generated arithmetic, and TinyStories.
+- **Pretrain Text 0.3/0.4:** use [the Kaggle pretraining notebook](training/pretraining/kaggle/bloom-100m-pretrain.ipynb), attach the intended shard dataset and prior session output, and select the correct model size. Coordinate with the maintainer and check the [live training monitor](https://westonrosch.com/projects/centauri-bloom/training/) before starting or resuming a 0.4 session.
+- **Fine-tune Chat 0.3:** use [post-SFT](training/post-training/sft/bloom-post-sft.ipynb), then optionally [post-RL](training/post-training/rl/bloom-post-rl.ipynb). The SFT instruction mixture includes GSM8K training examples; it is not a separate math-only notebook.
+- **Train/continue 0.1 or 0.2:** use the [unified trainer](training/legacy/bloom-trainer.ipynb). It does not train the 0.3/0.4 architectures.
 
-Do not start a second run against an active 0.4 session. Do not edit generated Kaggle notebooks directly: update `bloom-100m/kaggle/build_notebooks.py` and regenerate them.
+Do not start a second run against an active 0.4 session. Do not edit generated Kaggle notebooks directly: update `training/pretraining/kaggle/build_notebooks.py` and regenerate them.
 
 ## Project resources
 
@@ -68,7 +68,7 @@ GitHub is the canonical home for project documentation, source code, technical d
 - [Roadmap](docs/roadmap.md) — development milestones.
 - [Repository map](docs/repository-map.md) — where code, data, experiments, and applications live.
 - [Training paths](docs/training-paths.md) — which corpus builder, pretraining, SFT, RL, or recovery workflow to use.
-- [Notebook index](notebooks/README.md) — complete notebook inventory and run guidance.
+- [Training workspace](training/README.md) — canonical notebook index, organized by workflow.
 - [Post-training plan](docs/post-training.md) — design notes for supervised fine-tuning and response-level RL.
 - [Training guide](docs/training.md) — saved baseline, CPU/CUDA and continuation.
 - [Text dataset and tokenizer](docs/text-dataset.md) — offline example, corpus reconstruction and checkpoint metadata.
