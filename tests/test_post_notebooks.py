@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-NOTEBOOKS = ("notebooks/bloom-post-sft.ipynb", "notebooks/bloom-post-rl.ipynb")
+NOTEBOOKS = ("training/post-training/sft/bloom-post-sft.ipynb", "training/post-training/rl/bloom-post-rl.ipynb")
 
 
 def cells(path):

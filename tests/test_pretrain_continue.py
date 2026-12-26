@@ -119,7 +119,7 @@ def test_pretrain_continue_rejects_mixed_parent_sources():
 
 
 def test_notebook_exposes_pretrain_continue_without_changing_defaults():
-    notebook = json.loads(Path("notebooks/bloom-trainer.ipynb").read_text())
+    notebook = json.loads(Path("training/legacy/bloom-trainer.ipynb").read_text())
     code = ["".join(c["source"]) for c in notebook["cells"] if c["cell_type"] == "code"]
     assert len(code) == 5
     for s in code:
