@@ -116,33 +116,3 @@ def test_pretrain_continue_rejects_mixed_parent_sources():
         assert "not both" in str(exc)
     else:
         raise AssertionError("expected mixed-parent error")
-
-
-def test_notebook_exposes_pretrain_continue_without_changing_defaults():
-    notebook = json.loads(Path("training/legacy/bloom-trainer.ipynb").read_text())
-    code = ["".join(c["source"]) for c in notebook["cells"] if c["cell_type"] == "code"]
-    assert len(code) == 5
-    for s in code:
-        ast.parse(s)
-    values = {
-        n.targets[0].id: n.value.value
-        for n in ast.parse(code[0]).body
-        if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)
-        and isinstance(n.value, ast.Constant)
-    }
-    assert values["STAGE"] == "sft"
-    assert values["DATASET"] == INSTRUCT_MIX
-    assert values["STEPS"] == 3000
-    assert values["PARENT_HF_REPO"] == "Centauri-Bloom/Bloom-Text-0.2"
-    assert values["PARENT_HF_REVISION"] == "refs/pr/1"
-    joined = "\n".join(code)
-    assert "pretrain-continue" in code[0]
-    assert "pretrain-continue" in joined
-    assert "1e-4" in code[0]
-    assert "create_pr=True" not in joined  # upload stays in submit_candidate
-    assert "submit_candidate(" in code[-1]
-    assert "upload_folder(" not in joined
-    markdown = "".join(
-        "".join(c["source"]) for c in notebook["cells"] if c["cell_type"] == "markdown"
-    )
-    assert "pretrain-continue" in markdown

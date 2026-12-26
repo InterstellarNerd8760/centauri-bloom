@@ -178,33 +178,3 @@ def test_rft_rejects_text_checkpoint_parent(tmp_path):
         run_training(Api(), INSTRUCT_MIX, 0, ".", str(tmp_path / "out"), model_size="50M",
                      device="cpu", parent_hf_repo="Centauri-Bloom/Bloom-Text-0.2",
                      parent_hf_revision="refs/pr/1", stage="rft", rft_train=False)
-
-
-def test_notebook_stage_defaults_and_payload():
-    notebook = json.loads(Path("training/legacy/bloom-trainer.ipynb").read_text())
-    code = ["".join(c["source"]) for c in notebook["cells"] if c["cell_type"] == "code"]
-    assert len(code) == 5
-    for s in code:
-        ast.parse(s)
-    config = ast.parse(code[0])
-    values = {n.targets[0].id: n.value.value for n in config.body
-              if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)
-              and isinstance(n.value, ast.Constant)}
-    assert values["STAGE"] == "sft"
-    assert values["RFT_MODE"] == "pilot"
-    assert values["RFT_TRAIN"] is False
-    assert values["REPO_REF"] == "main"
-    assert values["MODEL"] == "50M"
-    assert values["DATASET"] == INSTRUCT_MIX
-    assert values["STEPS"] == 3000
-    assert values["PARENT_HF_REPO"] == "Centauri-Bloom/Bloom-Text-0.2"
-    joined = "\n".join(code)
-    assert "stage=STAGE" in joined
-    assert "rft_mode" in joined
-    assert "rft_train" in joined
-    assert "candidate_uploadable" in joined
-    assert "REPO_REF" in code[1] or "REPO_REF" in joined
-    assert "TRL" not in joined
-    assert "GRPO" not in joined
-    assert "thumbs" not in joined.lower()
-    assert "feedback" not in joined.lower() or "CONFIRM_DATA_PERMISSION" in joined

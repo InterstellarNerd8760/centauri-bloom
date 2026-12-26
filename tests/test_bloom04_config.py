@@ -21,9 +21,8 @@ def test_200m_config_loads_and_counts_197m_params():
 
 
 def test_200m_config_matches_text04_export_identity():
-    sys.path.insert(0, str(ROOT / "bloom-100m"))
-    from bloom100m import export
-    from bloom100m.model import browser_problems, load_config, param_count
+    from bloom.pretrain import export
+    from bloom.pretrain.model import browser_problems, load_config, param_count
 
     raw = json.loads(CONFIG.read_text())
     assert all(raw[k] == v for k, v in export.TEXT04_ARCH.items())
